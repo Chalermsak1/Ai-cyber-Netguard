@@ -1,0 +1,1665 @@
+{
+  "source_sha256": "997a297369b58d00aa866d7ecf1dc884e1fc4128153e378d1949d92c0be3e4be",
+  "model_replay_windows": 299,
+  "train_windows": 25,
+  "holdout_windows": 274,
+  "holdout_annotated_windows": 7,
+  "holdout_annotated_records": 25,
+  "holdout_starts_utc": "2024-10-18T23:42:00Z",
+  "saved_model": {
+    "threshold": 0.6198462934859404,
+    "flagged_windows": 5,
+    "annotated_windows_flagged": 4,
+    "source_annotated_records_flagged": 16,
+    "review_budgets": {
+      "5": {
+        "reviewed_windows": 5,
+        "annotated_windows": 4,
+        "source_annotated_records": 16,
+        "annotation_range_with_threshold_ties": [
+          4,
+          4
+        ]
+      },
+      "10": {
+        "reviewed_windows": 10,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      },
+      "20": {
+        "reviewed_windows": 20,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      }
+    },
+    "timing": {
+      "single_window": {
+        "windows": 1,
+        "median_ms": 6.47625,
+        "p95_ms": 10.702271049999997
+      },
+      "holdout_batch": {
+        "windows": 274,
+        "median_ms": 6.0492085,
+        "p95_ms": 6.37794155
+      }
+    },
+    "annotated_holdout_windows": [
+      {
+        "window_start_utc": "2024-10-18T23:43:00Z",
+        "annotation_count": 4,
+        "score": 0.65822089731404,
+        "flagged": true
+      },
+      {
+        "window_start_utc": "2024-10-18T23:44:00Z",
+        "annotation_count": 4,
+        "score": 0.6898403041179066,
+        "flagged": true
+      },
+      {
+        "window_start_utc": "2024-10-18T23:45:00Z",
+        "annotation_count": 4,
+        "score": 0.6950907866828574,
+        "flagged": true
+      },
+      {
+        "window_start_utc": "2024-10-18T23:46:00Z",
+        "annotation_count": 4,
+        "score": 0.6266548641597872,
+        "flagged": true
+      },
+      {
+        "window_start_utc": "2024-10-18T23:47:00Z",
+        "annotation_count": 2,
+        "score": 0.605753854932733,
+        "flagged": false
+      },
+      {
+        "window_start_utc": "2024-10-19T03:12:00Z",
+        "annotation_count": 1,
+        "score": 0.4799933219287453,
+        "flagged": false
+      },
+      {
+        "window_start_utc": "2024-10-19T03:14:00Z",
+        "annotation_count": 6,
+        "score": 0.4641978988502771,
+        "flagged": false
+      }
+    ]
+  },
+  "baselines": {
+    "observations": {
+      "5": {
+        "reviewed_windows": 5,
+        "annotated_windows": 3,
+        "source_annotated_records": 12,
+        "annotation_range_with_threshold_ties": [
+          3,
+          3
+        ]
+      },
+      "10": {
+        "reviewed_windows": 10,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      },
+      "20": {
+        "reviewed_windows": 20,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      }
+    },
+    "unique_destinations": {
+      "5": {
+        "reviewed_windows": 5,
+        "annotated_windows": 4,
+        "source_annotated_records": 14,
+        "annotation_range_with_threshold_ties": [
+          4,
+          4
+        ]
+      },
+      "10": {
+        "reviewed_windows": 10,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      },
+      "20": {
+        "reviewed_windows": 20,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      }
+    },
+    "icmp_unique_destinations": {
+      "5": {
+        "reviewed_windows": 5,
+        "annotated_windows": 4,
+        "source_annotated_records": 14,
+        "annotation_range_with_threshold_ties": [
+          4,
+          4
+        ]
+      },
+      "10": {
+        "reviewed_windows": 10,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          6
+        ]
+      },
+      "20": {
+        "reviewed_windows": 20,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          7
+        ]
+      }
+    },
+    "max_ports_per_destination": {
+      "5": {
+        "reviewed_windows": 5,
+        "annotated_windows": 4,
+        "source_annotated_records": 16,
+        "annotation_range_with_threshold_ties": [
+          4,
+          4
+        ]
+      },
+      "10": {
+        "reviewed_windows": 10,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      },
+      "20": {
+        "reviewed_windows": 20,
+        "annotated_windows": 6,
+        "source_annotated_records": 24,
+        "annotation_range_with_threshold_ties": [
+          6,
+          6
+        ]
+      }
+    }
+  },
+  "isolation_forest_candidates": {
+    "50": [
+      {
+        "seed": 0,
+        "fit_ms": 27.83775,
+        "flagged_windows": 4,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 1,
+        "fit_ms": 26.642,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true
+      },
+      {
+        "seed": 2,
+        "fit_ms": 26.902334,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 3,
+        "fit_ms": 26.576333,
+        "flagged_windows": 4,
+        "annotated_windows_flagged": 3,
+        "source_annotated_records_flagged": 12,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 4,
+        "fit_ms": 26.875916,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 5,
+        "fit_ms": 26.480708,
+        "flagged_windows": 7,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 6,
+        "fit_ms": 26.727416,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true
+      },
+      {
+        "seed": 7,
+        "fit_ms": 26.6675,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 42,
+        "fit_ms": 26.697125,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true,
+        "timing": {
+          "single_window": {
+            "windows": 1,
+            "median_ms": 1.526271,
+            "p95_ms": 1.62425885
+          },
+          "holdout_batch": {
+            "windows": 274,
+            "median_ms": 1.6254374999999999,
+            "p95_ms": 1.7867536499999999
+          }
+        }
+      }
+    ],
+    "100": [
+      {
+        "seed": 0,
+        "fit_ms": 54.844291,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true
+      },
+      {
+        "seed": 1,
+        "fit_ms": 52.789458,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 2,
+        "fit_ms": 52.426917,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 3,
+        "fit_ms": 53.678958,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true
+      },
+      {
+        "seed": 4,
+        "fit_ms": 53.722625,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 5,
+        "fit_ms": 59.505667,
+        "flagged_windows": 7,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 6,
+        "fit_ms": 81.523042,
+        "flagged_windows": 7,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 7,
+        "fit_ms": 85.515209,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 42,
+        "fit_ms": 99.342917,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true,
+        "timing": {
+          "single_window": {
+            "windows": 1,
+            "median_ms": 5.1043330000000005,
+            "p95_ms": 5.742787799999999
+          },
+          "holdout_batch": {
+            "windows": 274,
+            "median_ms": 5.445083,
+            "p95_ms": 6.167281549999999
+          }
+        }
+      }
+    ],
+    "200": [
+      {
+        "seed": 0,
+        "fit_ms": 221.923417,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true
+      },
+      {
+        "seed": 1,
+        "fit_ms": 181.632458,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 2,
+        "fit_ms": 175.873958,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 3,
+        "fit_ms": 154.123375,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true
+      },
+      {
+        "seed": 4,
+        "fit_ms": 157.211041,
+        "flagged_windows": 7,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 5,
+        "fit_ms": 198.053709,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 6,
+        "fit_ms": 207.335417,
+        "flagged_windows": 7,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 7,
+        "fit_ms": 207.601042,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true
+      },
+      {
+        "seed": 42,
+        "fit_ms": 236.014,
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": true,
+        "timing": {
+          "single_window": {
+            "windows": 1,
+            "median_ms": 12.7262085,
+            "p95_ms": 18.72598355
+          },
+          "holdout_batch": {
+            "windows": 274,
+            "median_ms": 11.308396,
+            "p95_ms": 13.65217325
+          }
+        }
+      }
+    ],
+    "400": [
+      {
+        "seed": 0,
+        "fit_ms": 443.793625,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 1,
+        "fit_ms": 661.226667,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 2,
+        "fit_ms": 544.711792,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 3,
+        "fit_ms": 469.542834,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 4,
+        "fit_ms": 516.020625,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 5,
+        "fit_ms": 424.422208,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 6,
+        "fit_ms": 278.985958,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 7,
+        "fit_ms": 266.4715,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false
+      },
+      {
+        "seed": 42,
+        "fit_ms": 315.339042,
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18,
+        "review_budgets": {
+          "5": {
+            "reviewed_windows": 5,
+            "annotated_windows": 4,
+            "source_annotated_records": 16,
+            "annotation_range_with_threshold_ties": [
+              4,
+              4
+            ]
+          },
+          "10": {
+            "reviewed_windows": 10,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          },
+          "20": {
+            "reviewed_windows": 20,
+            "annotated_windows": 5,
+            "source_annotated_records": 18,
+            "annotation_range_with_threshold_ties": [
+              5,
+              5
+            ]
+          }
+        },
+        "matches_saved_flags": false,
+        "timing": {
+          "single_window": {
+            "windows": 1,
+            "median_ms": 21.328583000000002,
+            "p95_ms": 27.0621686
+          },
+          "holdout_batch": {
+            "windows": 274,
+            "median_ms": 18.374438,
+            "p95_ms": 41.7915769
+          }
+        }
+      }
+    ]
+  },
+  "limits": [
+    "All comparisons reuse one capture and the same chronological holdout. Candidate comparisons are exploratory.",
+    "Source annotations provide an overlap check. True attacks and benign windows require independent labels.",
+    "Top-k results represent a retrospective review budget. Scores tied at the boundary can change the count.",
+    "Runtime measures scoring of precomputed features, excluding parsing, file I/O, and startup."
+  ],
+  "exported_fast_candidate": {
+    "file": "isolation_forest_fast.joblib",
+    "n_estimators": 50,
+    "seed": 42,
+    "fit_ms": 26.697125,
+    "flagged_windows": 5,
+    "annotated_windows_flagged": 4,
+    "source_annotated_records_flagged": 16,
+    "review_budgets": {
+      "5": {
+        "reviewed_windows": 5,
+        "annotated_windows": 4,
+        "source_annotated_records": 16,
+        "annotation_range_with_threshold_ties": [
+          4,
+          4
+        ]
+      },
+      "10": {
+        "reviewed_windows": 10,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      },
+      "20": {
+        "reviewed_windows": 20,
+        "annotated_windows": 5,
+        "source_annotated_records": 18,
+        "annotation_range_with_threshold_ties": [
+          5,
+          5
+        ]
+      }
+    },
+    "matches_saved_flags": true,
+    "timing": {
+      "single_window": {
+        "windows": 1,
+        "median_ms": 1.526271,
+        "p95_ms": 1.62425885
+      },
+      "holdout_batch": {
+        "windows": 274,
+        "median_ms": 1.6254374999999999,
+        "p95_ms": 1.7867536499999999
+      }
+    }
+  }
+}

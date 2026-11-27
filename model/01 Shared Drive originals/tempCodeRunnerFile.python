@@ -1,0 +1,92 @@
+import pandas as pd
+import networkx as nx
+from sklearn.ensemble import IsolationForest
+import re
+
+# ==========================================
+# 1. โหลดไฟล์ที่ Mask แล้ว และคลีนค่าตัวเลขให้สะอาด
+# ==========================================
+df = pd.read_csv('anonymized_log.csv')
+
+def clean_value(val):
+    # ตัดข้อความหน้าเครื่องหมาย = และเครื่องหมายคำพูด " ออก ให้เหลือแค่ตัวเลข
+    val_str = str(val)
+    if '=' in val_str:
+        val_str = val_str.split('=')[-1]
+    return val_str.replace('"', '').strip()
+
+df['clean_itime'] = pd.to_numeric(df['itime'].apply(clean_value), errors='coerce')
+df['clean_timestamp'] = pd.to_numeric(df['data_timestamp'].apply(clean_value), errors='coerce')
+df['clean_src_port'] = pd.to_numeric(df['src_port'].apply(clean_value), errors='coerce')
+df['clean_dst_port'] = pd.to_numeric(df['dst_port'].apply(clean_value), errors='coerce')
+
+# ลบแถวที่แปลงตัวเลขไม่ได้ (ถ้ามี)
+df = df.dropna(subset=['clean_timestamp', 'clean_dst_port']).copy()
+df['clean_dst_port'] = df['clean_dst_port'].astype(int)
+
+# บันทึกไฟล์เวอร์ชันคลีนสมบูรณ์แล้ว
+df.to_csv('clean_anonymized_log.csv', index=False)
+print("✅ คลีนข้อมูลตัวเลขเรียบร้อย!")
+
+# ==========================================
+# 2. สร้าง Graph & สกัดฟีเจอร์สำหรับ AI (Phase 3)
+# ==========================================
+# พอร์ตเสี่ยงสูงสำหรับ Lateral Movement (RDP=3389, SMB=445, SSH=22, WinRM=5985, Telnet=23)
+HIGH_RISK_PORTS = {3389, 445, 22, 5985, 5986, 23, 135, 139}
+
+edges_df = df.groupby(['masked_src_ip', 'masked_dst_ip', 'is_cross_zone']).agg(
+    conn_count=('clean_dst_port', 'count'),
+    unique_ports=('clean_dst_port', 'nunique'),
+    high_risk_port_hits=('clean_dst_port', lambda x: sum(1 for p in x if p in HIGH_RISK_PORTS)),
+    duration_span=('clean_timestamp', lambda x: x.max() - x.min()),
+    sample_ports=('clean_dst_port', lambda x: list(set(x))[:5])
+).reset_index()
+
+# ใช้ AI (Isolation Forest) หาเส้นทางเชื่อมต่อที่ผิดปกติ (Anomaly / Lateral Movement)
+features = ['is_cross_zone', 'conn_count', 'unique_ports', 'high_risk_port_hits', 'duration_span']
+X = edges_df[features].fillna(0)
+
+model = IsolationForest(n_estimators=100, contamination=0.05, random_state=42)
+edges_df['anomaly_label'] = model.fit_predict(X) # -1 คือ ผิดปกติ (Anomaly), 1 คือ ปกติ
+edges_df['anomaly_score'] = -model.score_samples(X) # ยิ่งสูงยิ่งน่าสงสัย
+
+# สร้างกราฟพร้อมใส่ผลลัพธ์จาก AI
+G = nx.DiGraph()
+for _, row in edges_df.iterrows():
+    G.add_edge(
+        row['masked_src_ip'],
+        row['masked_dst_ip'],
+        weight=row['conn_count'],
+        is_cross_zone=row['is_cross_zone'],
+        high_risk_hits=row['high_risk_port_hits'],
+        anomaly_score=round(row['anomaly_score'], 4),
+        is_anomaly=(row['anomaly_label'] == -1),
+        ports=row['sample_ports']
+    )
+
+print("\n🚨 Top 5 เส้นทางต้องสงสัยสูงสุด (AI Anomaly Score):")
+anomalies = edges_df.sort_values(by='anomaly_score', ascending=False).head(5)
+print(anomalies[['masked_src_ip', 'masked_dst_ip', 'is_cross_zone', 'high_risk_port_hits', 'sample_ports', 'anomaly_score']].to_string(index=False))
+
+# ==========================================
+# 3. ระบบจำลองรัศมีการลุกลาม (Blast Radius Simulator - Phase 4)
+# ==========================================
+def simulate_blast_radius(graph, patient_zero, max_hops=3):
+    if patient_zero not in graph:
+        return f"ไม่พบ {patient_zero} ในกราฟ"
+    
+    # ใช้ BFS ค้นหาเครื่องที่ลามไปถึงได้ภายใน max_hops ชั้น
+    reached_nodes = nx.single_source_shortest_path_length(graph, patient_zero, cutoff=max_hops)
+    
+    print(f"\n💥 จำลองสถานการณ์ Blast Radius หากเครื่อง [{patient_zero}] ติดมัลแวร์ (รัศมี {max_hops} Hops):")
+    print(f"   -> ภัยคุกคามสามารถลามไปถึงเครื่องอื่นได้ทั้งหมด: {len(reached_nodes) - 1} เครื่อง")
+    
+    for target, hop in sorted(reached_nodes.items(), key=lambda x: x[1]):
+        if hop > 0:
+            path = nx.shortest_path(graph, patient_zero, target)
+            print(f"   [Hop {hop}] {target} | เส้นทาง: {' -> '.join(path)}")
+
+# ทดสอบจำลองกับเครื่องที่มีคะแนน Anomaly สูงสุดอันดับ 1
+if not anomalies.empty:
+    top_suspect = anomalies.iloc[0]['masked_src_ip']
+    simulate_blast_radius(G, top_suspect, max_hops=3)

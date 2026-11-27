@@ -1,0 +1,10 @@
+NETGUARD project files
+
+01 Shared Drive originals: the six original files from Ai cyber Netguard.
+02 NETGUARD deliverables: trained models, encoding, test reports, blind review CSVs and the tested dashboard ZIP.
+03 Original training export.csv: the FortiGate CSV supplied for model training.
+04 Source code and docs: training, validation, dashboard and parser code.
+
+Latest retrained model: 02 NETGUARD deliverables/retraining-round/isolation_forest_retrained.joblib
+Faster demo model: 02 NETGUARD deliverables/model-stress-test/isolation_forest_25.joblib
+Encoding bundle: 02 NETGUARD deliverables/model-stress-test/NETGUARD-encoding.zip

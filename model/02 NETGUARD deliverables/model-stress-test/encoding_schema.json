@@ -1,0 +1,60 @@
+{
+  "source_sha256": "997a297369b58d00aa866d7ecf1dc884e1fc4128153e378d1949d92c0be3e4be",
+  "event_rows": 100000,
+  "window_rows": 299,
+  "group_by": [
+    "source_id",
+    "UTC minute"
+  ],
+  "window_seconds": 60,
+  "event_encoding": {
+    "host_ids": "HMAC-SHA256 tokens consistent within the original encoding run",
+    "ports": "Blank if missing or inapplicable; 0 remains a valid encoded integer",
+    "protocol": {
+      "tcp": [
+        6
+      ],
+      "udp": [
+        17
+      ],
+      "icmp": [
+        1,
+        58
+      ],
+      "other": [
+        "remaining protocol values"
+      ]
+    },
+    "source_annotation": "Audit reference only; excluded from all feature matrices"
+  },
+  "count_feature_columns_in_model_order": [
+    "observations",
+    "unique_destinations",
+    "unique_destination_ports",
+    "icmp_unique_destinations",
+    "max_ports_per_destination",
+    "tcp_observations",
+    "udp_observations",
+    "icmp_observations",
+    "other_observations"
+  ],
+  "challenger_feature_columns_in_model_order": [
+    "log_observations",
+    "destination_fraction",
+    "destination_port_fraction",
+    "icmp_fanout_fraction",
+    "max_ports_per_destination_fraction",
+    "tcp_fraction",
+    "udp_fraction",
+    "icmp_fraction",
+    "other_fraction"
+  ],
+  "challenger_transform": "log1p(observations), then divide each other count by observations",
+  "scenario_matrices": "Each named _train_counts array is exact to that scenario. Each _test_row_indices array selects zero-indexed data rows in model_features.csv. Apply the challenger transform to train counts when using the behavior mix encoding.",
+  "metadata_columns": [
+    "window_start_utc",
+    "source_id",
+    "split"
+  ],
+  "input_order": "Original scored_windows.csv row order"
+}

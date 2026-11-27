@@ -1,0 +1,91 @@
+{
+  "scope": "Later windows of the designated training capture, with no independent capture in this run.",
+  "source_file": "FSFADOM3-SIM_Xlog_from_2024-10-13_19_41_41_to_2024-10-20_19_41_40_1729428495.csv",
+  "source_sha256": "997a297369b58d00aa866d7ecf1dc884e1fc4128153e378d1949d92c0be3e4be",
+  "model_sha256": "b7d97105d9f49c1a599368016615c201ba8082accfcfd5abaabc3cd89fb3369c",
+  "model_trees": 50,
+  "training": {
+    "first_window_start_utc": "2024-10-18T23:34:00Z",
+    "last_window_start_utc": "2024-10-18T23:41:00Z",
+    "source_windows": 25,
+    "active_minutes": 8,
+    "distinct_sources": 10,
+    "observations": 70409,
+    "flagged_windows": 2,
+    "flagged_fraction": 0.08,
+    "source_annotated_observations": 0
+  },
+  "scored": {
+    "first_window_start_utc": "2024-10-18T23:42:00Z",
+    "last_window_start_utc": "2024-10-19T11:46:00Z",
+    "source_windows": 274,
+    "active_minutes": 229,
+    "distinct_sources": 17,
+    "observations": 29591,
+    "flagged_windows": 5,
+    "flagged_fraction": 0.01824817518248175,
+    "source_annotated_observations": 25
+  },
+  "session_overlap": {
+    "total_keys": 50755,
+    "train_keys": 37884,
+    "holdout_keys": 15811,
+    "shared_keys": 2940,
+    "holdout_rows_with_session_key": 29573,
+    "holdout_rows_with_shared_key": 5141
+  },
+  "thresholds": {
+    "model_score_strictly_above": 0.6165350477953004,
+    "volume_baseline": {
+      "alert_when_observations_exceed": 10271,
+      "training_windows": 25,
+      "training_model_alerts": 2,
+      "training_baseline_alerts": 2
+    }
+  },
+  "annotated_windows": 7,
+  "comparison": {
+    "model": {
+      "flagged_windows": 5,
+      "annotated_windows_flagged": 4,
+      "source_annotated_records_flagged": 16
+    },
+    "volume_baseline": {
+      "flagged_windows": 1,
+      "annotated_windows_flagged": 0,
+      "source_annotated_records_flagged": 0
+    }
+  },
+  "top_five_review_overlap": {
+    "model": {
+      "reviewed_windows": 5,
+      "annotated_windows": 4,
+      "source_annotated_records": 16,
+      "annotation_range_with_threshold_ties": [
+        4,
+        4
+      ]
+    },
+    "volume_baseline": {
+      "reviewed_windows": 5,
+      "annotated_windows": 3,
+      "source_annotated_records": 12,
+      "annotation_range_with_threshold_ties": [
+        3,
+        3
+      ]
+    }
+  },
+  "alert_counts_by_date_asia_bangkok": {
+    "2024-10-19": {
+      "scored_windows": 274,
+      "model_alerts": 5,
+      "baseline_alerts": 1
+    }
+  },
+  "detection_rate": null,
+  "detection_rate_reason": "The export has firewall annotations but no independent analyst labels.",
+  "alerts_per_24_monitored_hours": null,
+  "alert_rate_reason": "The export establishes event timestamps, and continuous monitoring duration is unconfirmed.",
+  "review_windows": 274
+}

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NETGUARD – Zone Topology &amp; Blast Radius</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+/* ================= Design Tokens ================= */
+:root{
+  --bg:#0E141D;--surface:#151E2B;--raise:#1C2738;--line:#263347;--line2:#33435C;
+  --tx:#EDF2F7;--mut:#8D9CB0;--faint:#5E6E82;
+  --safe:#4CC3A5;--watch:#E5B54F;--high:#F04E54;--info:#6EA0FA;--pz:#FFFFFF;
+  --grid:rgba(110,160,250,.045);
+  --sans:'Instrument Sans','Noto Sans Thai',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --r1:6px;--r2:10px;color-scheme:dark}
+[data-theme=light]{
+  --bg:#EEF2F6;--surface:#FFFFFF;--raise:#F6F8FB;--line:#D8E0E8;--line2:#C2CDD9;
+  --tx:#141E2B;--mut:#556372;--faint:#8996A4;
+  --safe:#268E77;--watch:#B57F10;--high:#CC2D37;--info:#365EC9;--pz:#141E2B;
+  --grid:rgba(54,94,201,.05);color-scheme:light}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.id{font-family:var(--mono);font-size:12.5px;letter-spacing:-.01em}
+
+/* ================= Shell ================= */
+.app{height:100%;min-height:640px;display:grid;grid-template-columns:305px minmax(0,1fr) 375px;grid-template-rows:56px minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px;min-width:255px}
+.brand b{font-weight:700;font-size:15px;letter-spacing:.04em}.brand span{display:block;color:var(--mut);font-size:12px;line-height:1.2}
+.ds{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;max-width:440px;min-width:0;background:var(--raise)}
+.ds i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--watch)}
+.ds[data-k=anon] i{background:var(--safe)}.ds[data-k=real] i{background:var(--high)}.ds[data-k=real]{border-color:color-mix(in srgb,var(--high) 45%,var(--line))}
+.ds b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds span{color:var(--mut);white-space:nowrap}
+.kpis{display:flex;gap:20px;margin-left:auto}
+.kpi{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.kpi b{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12px}
+.kpi.hot b{color:var(--high)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:var(--r1);border:1px solid var(--line2);background:var(--raise);cursor:pointer;font-weight:500;font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:var(--mut)}.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--info);border-color:var(--info);color:#0B121C;font-weight:600}.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{background:var(--high);border-color:var(--high);color:#fff;font-weight:600}.btn.danger:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--mut)}.btn.ghost:hover{color:var(--tx);border-color:var(--line2)}
+.btn.icon{width:34px;padding:0}.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ================= Alerts Queue ================= */
+.queue{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.qhead{padding:14px 14px 10px}
+.qhead h2{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;align-items:baseline;gap:8px}.qhead h2 span{color:var(--mut);font-weight:400;font-size:13px}
+.search{width:100%;height:34px;border-radius:var(--r1);border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:13px}
+.search::placeholder{color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px;border-bottom:1px solid var(--line)}
+.chip{height:26px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:none;font-size:12px;color:var(--mut);cursor:pointer}
+.chip b{font-weight:500;color:var(--tx);margin-left:4px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--raise);border-color:var(--info);color:var(--tx)}
+.alist{overflow:auto;flex:1;min-height:0;padding:4px 0}
+.al{display:grid;grid-template-columns:3px 1fr auto;gap:0 11px;width:100%;text-align:left;padding:10px 14px 10px 11px;border:0;background:none;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.al:hover{background:var(--raise)}.al[aria-current=true]{background:color-mix(in srgb,var(--info) 12%,var(--surface))}
+.al .sev{grid-column:1;grid-row:1/3;border-radius:2px}
+.al .k{grid-column:2;grid-row:1;font-weight:600;font-size:13px}.al .sc{grid-column:3;grid-row:1/3;font:500 12.5px var(--mono);align-self:center}
+.al .d{grid-column:2;grid-row:2;color:var(--mut);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:22px 16px;color:var(--mut);font-size:13px}
+
+/* ================= Stage (Zone Topology) ================= */
+.stage{position:relative;overflow:hidden;min-height:0;background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 55%,color-mix(in srgb,var(--bg) 70%,transparent) 100%)}
+#cv{width:100%;height:100%;display:block;cursor:grab;position:relative;z-index:1}#cv:active{cursor:grabbing}
+.float{position:absolute;display:flex;gap:8px;pointer-events:none;z-index:3}.float>*{pointer-events:auto}
+.seg{display:flex;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:3px;backdrop-filter:blur(10px)}
+.seg button{background:none;border:0;color:var(--mut);height:28px;padding:0 12px;border-radius:5px;font-size:13px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--raise);color:var(--tx);box-shadow:0 0 0 1px var(--line2)}
+.seg button:hover{color:var(--tx)}
+.pill-bar{display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 10px;backdrop-filter:blur(10px);font-size:12.5px;color:var(--mut)}
+.pill-bar select{background:none;border:0;color:var(--tx);font-weight:600;font-family:var(--mono);font-size:12px;cursor:pointer;outline:none;max-width:220px}
+.pill-bar select option{background:var(--surface);color:var(--tx)}
+.legend{left:14px;bottom:14px;gap:14px;padding:7px 12px;font-size:12px;color:var(--mut);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:8px;backdrop-filter:blur(10px);align-items:center}
+.legend[hidden]{display:none}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.banner{left:50%;top:58px;transform:translateX(-50%);align-items:center;gap:12px;padding:8px 8px 8px 14px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.banner[hidden]{display:none}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:12px;box-shadow:0 10px 25px rgba(0,0,0,.35);max-width:300px;z-index:6}
+.tip[hidden]{display:none}.tip .id{font-size:12px;font-weight:600}.tip div+div{color:var(--mut);margin-top:2px}
+.drop{position:absolute;inset:12px;border:2px dashed var(--info);border-radius:14px;background:color-mix(in srgb,var(--info) 12%,var(--bg));display:grid;place-items:center;font-size:16px;font-weight:600;z-index:9}
+.drop[hidden]{display:none}
+
+/* Timeline */
+.timeline{left:50%;bottom:14px;transform:translateX(-50%);align-items:stretch;gap:0;padding:4px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100% - 28px)}
+.timeline[hidden]{display:none}
+.timeline .play{width:40px;border:0;border-radius:8px;background:var(--high);color:#fff;cursor:pointer;font-size:14px}
+.hops{display:flex;align-items:center;overflow-x:auto;padding:0 4px}
+.hop{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:92px;height:48px;padding:0 12px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;position:relative}
+.hop+.hop::before{content:'';position:absolute;left:-6px;top:50%;width:12px;height:2px;background:var(--line2)}
+.hop.done+.hop.done::before{background:var(--high)}
+.hop b{font-size:13px;font-weight:600}.hop span{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hop.done b{color:var(--high)}.hop[aria-current=true]{background:var(--raise)}
+.timeline .x{width:34px;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:8px}.timeline .x:hover{color:var(--tx);background:var(--raise)}
+
+/* ================= Inspector ================= */
+.inspector{border-left:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 12px 10px;color:var(--mut);font-size:13.5px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--tx);border-bottom-color:var(--info)}
+.pane{overflow:auto;flex:1;min-height:0;padding:16px}.pane[hidden]{display:none}
+.pane h3{font-size:13px;font-weight:600;margin:22px 0 8px;color:var(--tx)}.pane h3:first-child{margin-top:0}
+.muted{color:var(--mut)}.small{font-size:12.5px}
+.field{margin-bottom:14px}.field label,.field .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-bottom:6px}
+.field label b,.field .lab b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.field .hint{font-size:12px;color:var(--faint);margin-top:5px}
+input[type=range]{width:100%;accent-color:var(--high)}
+.seg.full{width:100%}.seg.full button{flex:1}
+.row{display:flex;gap:8px}.row>.btn{flex:1}
+.hostcard{padding:14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--raise)}
+.hostcard .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hostcard .id{font-size:14px;word-break:break-all;font-weight:600}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:500;border:1px solid var(--line2);color:var(--mut);margin:6px 4px 0 0}
+.tag.zone-tag{border-color:color-mix(in srgb,var(--info) 45%,transparent);color:var(--info);background:color-mix(in srgb,var(--info) 10%,transparent);cursor:pointer}
+.tag.crit{border-color:var(--tx);color:var(--tx)}.tag.det{border-color:color-mix(in srgb,var(--high) 55%,transparent);color:var(--high);background:color-mix(in srgb,var(--high) 10%,transparent)}
+.score{display:flex;align-items:baseline;gap:8px;margin-top:14px}.score b{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:3px;transition:width .4s}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.trio div{padding:10px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--raise) 55%,transparent)}.trio b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}.trio span{font-size:12px;color:var(--mut)}
+.trio .hot b{color:var(--high)}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.list li button{all:unset;cursor:pointer}.list li button:hover .id{text-decoration:underline;color:var(--info)}
+.list .meta{grid-column:1/-1;color:var(--mut);font-size:12px}
+.list .pct{font-variant-numeric:tabular-nums;font-weight:500}
+.list .mini{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line)}.list .mini i{display:block;height:100%;border-radius:2px;background:var(--high)}
+.path{margin:0;padding:0;list-style:none;position:relative}
+.path li{position:relative;padding:0 0 14px 26px}
+.path li::before{content:'';position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--high);box-shadow:0 0 0 3px color-mix(in srgb,var(--high) 25%,transparent)}
+.path li:first-child::before{background:var(--pz);box-shadow:0 0 0 3px color-mix(in srgb,var(--high) 45%,transparent)}
+.path li:not(:last-child)::after{content:'';position:absolute;left:10px;top:18px;bottom:0;width:2px;background:color-mix(in srgb,var(--high) 45%,transparent)}
+.path .via{display:block;font-size:12px;color:var(--high);margin-top:2px}
+.path .crit{font-size:11.5px;color:var(--mut)}
+table.m{width:100%;border-collapse:collapse;font-size:13px}
+table.m th{text-align:right;font-weight:500;color:var(--mut);font-size:12px;padding:6px 0 6px 10px;border-bottom:1px solid var(--line)}
+table.m th:first-child,table.m td:first-child{text-align:left;padding-left:0}
+table.m td{text-align:right;padding:9px 0 9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.m tr.best td{font-weight:600}
+.blank{text-align:left;padding:8px 2px;color:var(--mut)}.blank b{display:block;color:var(--tx);font-size:14px;margin-bottom:4px}
+code{font-family:var(--mono);font-size:12px;background:var(--raise);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+
+/* ================= SVG Zone Graph ================= */
+.zone-group{cursor:pointer}
+.zone-aura{fill:url(#zoneGrad);stroke:color-mix(in srgb,var(--info) 38%,transparent);stroke-width:1.2;stroke-dasharray:5 4;transition:fill .25s,stroke .25s,stroke-width .25s}
+.zone-group:hover .zone-aura{stroke:var(--info);stroke-width:1.8}
+.zone-group.sel .zone-aura{fill:color-mix(in srgb,var(--info) 13%,transparent);stroke:var(--info);stroke-width:2.2;stroke-dasharray:none}
+.zone-group.dim .zone-aura{opacity:.2}
+.zone-badge{fill:var(--surface);stroke:color-mix(in srgb,var(--info) 45%,var(--line2));stroke-width:1}
+.zone-group.sel .zone-badge{fill:var(--info);stroke:var(--info)}
+.zlab{fill:var(--tx);font:600 11px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.zone-group.sel .zlab{fill:#0B121C}
+.zsub{fill:var(--mut);font:500 10px var(--sans);text-anchor:middle;pointer-events:none}
+
+.edge{fill:none;stroke-width:1.25;opacity:.55;transition:opacity .3s}.edge.flow{stroke-dasharray:4 6;animation:flow 1.8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.node{stroke:var(--bg);stroke-width:1.6;cursor:pointer;transition:opacity .25s,r .2s}.node.crit{stroke:var(--tx);stroke-width:1.8}
+.node.sel{stroke:var(--info)!important;stroke-width:3!important}
+.nlab{fill:var(--tx);font:500 9.5px var(--mono);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;opacity:.88}
+.pulse{fill:none;stroke-width:1.3;transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes ring{from{transform:scale(.65);opacity:.9}to{transform:scale(2.7);opacity:0}}
+.edge.dim{opacity:.05}.node.dim,.nlab.dim{opacity:.14}
+.simming .edge:not(.hit){opacity:.05}.simming .node:not(.hit):not(.pz),.simming .nlab:not(.hit){opacity:.18}.simming .pulse{display:none}
+.edge.hit{stroke:var(--high)!important;stroke-width:2.5;opacity:1;stroke-dasharray:1;animation:draw .65s ease-out forwards;filter:drop-shadow(0 0 5px var(--high))}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.node.hit{fill:var(--high)!important}.node.pz{fill:var(--pz)!important;stroke:var(--high)!important;stroke-width:3!important}
+.plab{fill:var(--tx);font:600 9.5px var(--mono);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+
+@media (max-width:1180px){.app{grid-template-columns:265px minmax(0,1fr) 335px}.kpis .kpi:nth-child(n+4){display:none}.brand{min-width:0}}
+@media (max-width:900px){
+  html,body{height:auto}.app{grid-template-columns:1fr;grid-template-rows:auto 62vh auto auto}
+  .app{width:100%;min-width:0}.top,.queue,.inspector,.pane{min-width:0}
+  .ds{max-width:100%}.ds span{overflow:hidden;text-overflow:ellipsis}
+  .stage>.float:first-of-type{flex-wrap:wrap;gap:6px}.stage>.float:first-of-type .seg{margin-left:0!important}
+  .pill-bar{min-width:0;max-width:100%}.pill-bar select{min-width:0;max-width:180px}
+  .top{flex-wrap:wrap;padding:10px 14px;gap:10px}.kpis{display:none}.stage{grid-row:2}.queue{grid-row:4;max-height:60vh;border-right:0;border-top:1px solid var(--line)}
+  .inspector{grid-row:3;border-left:0;border-top:1px solid var(--line)}.pane{max-height:70vh}.legend{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--line2)"/><circle cx="13" cy="13" r="7" fill="none" stroke="var(--high)" stroke-opacity=".55"/><circle cx="13" cy="13" r="3" fill="var(--high)"/></svg>
+      <div><b>NETGUARD ZONE</b><span>Internal VLAN &amp; Lateral Movement Topology</span></div>
+    </div>
+    <div class="ds" id="ds" data-k="sample"><i></i><b id="dsName">ข้อมูลตัวอย่าง (Zone / VLAN)</b><span id="dsMeta"></span></div>
+    <div class="kpis" id="kpis"></div>
+    <button class="btn ghost icon" id="theme" aria-label="Switch to light theme" title="สลับโหมดสีสว่าง/มืด"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <label class="btn primary" for="file" tabindex="0" id="loadBtn">โหลดไฟล์ Log</label>
+    <input id="file" type="file" accept=".csv,.json,.txt,.log,text/csv,application/json" hidden>
+  </header>
+
+  <aside class="queue" aria-label="Alerts">
+    <div class="qhead">
+      <h2>การแจ้งเตือน (Alerts) <span id="aCount"></span></h2>
+      <input class="search" id="aSearch" type="search" placeholder="ค้นหา IP, Host, Zone/VLAN หรือ Port ( / )" aria-label="Search alerts">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by detection"></div>
+    <div class="alist" id="alerts"></div>
+  </aside>
+
+  <section class="stage" id="stage" aria-label="Network Zone Topology">
+    <svg id="cv" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="zoneGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="var(--info)" stop-opacity="0.11"/>
+          <stop offset="85%" stop-color="var(--info)" stop-opacity="0.04"/>
+          <stop offset="100%" stop-color="var(--info)" stop-opacity="0.01"/>
+        </radialGradient>
+        <marker id="arr-watch" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--watch)" opacity="0.7"/>
+        </marker>
+        <marker id="arr-high" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--high)" opacity="0.9"/>
+        </marker>
+      </defs>
+      <g id="vp">
+        <g id="zones"></g>
+        <g id="links"></g>
+        <g id="grNodes"></g>
+        <g id="nodeLab"></g>
+        <g id="grLab"></g>
+      </g>
+    </svg>
+    <div class="float" style="top:14px;left:14px;right:14px">
+      <div class="pill-bar">
+        <span>โฟกัส Zone:</span>
+        <select id="zoneSel" aria-label="Filter by Zone"><option value="">ทั้งหมด (ทุก Zone / VLAN)</option></select>
+      </div>
+      <div class="seg" style="margin-left:auto">
+        <button id="relayout" title="จัดเรียงตำแหน่งใหม่">จัดเรียงใหม่</button>
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="zre">พอดีจอ</button>
+      </div>
+    </div>
+    <div class="float banner" id="banner"><span>รองรับไฟล์ Log จริงจาก FortiGate (<code>src_ip</code>, <code>dst_ip</code>, <code>src_intf</code>, <code>dst_intf</code>, <code>dst_port</code>) หรือ JSON</span><label class="btn primary" for="file">โหลดไฟล์</label><button class="btn ghost icon" id="bannerX" aria-label="Dismiss">✕</button></div>
+    <div class="float legend" id="legend"><span><i style="background:var(--safe)"></i>ปกติ</span><span><i style="background:var(--watch)"></i>น่าสงสัย</span><span><i style="background:var(--high)"></i>ความเสี่ยงสูง</span><span><i style="border:1.5px solid var(--tx)"></i>Critical Server</span></div>
+    <div class="float timeline" id="timeline" hidden role="group" aria-label="Simulation playback">
+      <button class="play" id="play" aria-label="Pause">❚❚</button>
+      <div class="hops" id="hopBar"></div>
+      <button class="x" id="simX" aria-label="Clear simulation" title="ล้างการจำลอง (Esc)">✕</button>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="drop" id="drop" hidden>วางไฟล์ CSV หรือ JSON ที่นี่เพื่อวิเคราะห์ Zone</div>
+  </section>
+
+  <aside class="inspector" aria-label="Investigation">
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="pDetails">รายละเอียด</button>
+      <button role="tab" aria-selected="false" data-tab="pSim">จำลองการลาม</button>
+      <button role="tab" aria-selected="false" data-tab="pModel">ผลโมเดล AI</button>
+    </nav>
+    <div class="pane" id="pDetails" role="tabpanel"></div>
+    <div class="pane" id="pSim" role="tabpanel" hidden>
+      <div class="field">
+        <label for="pz">เครื่องต้นทาง (Patient Zero) <span>เรียงตามความเสี่ยง</span></label>
+        <select id="pz" class="search" style="font-family:var(--mono);font-size:12.5px"></select>
+      </div>
+      <div class="field">
+        <div class="lab"><span>จำนวนชั้นที่ภัยคุกคามลุกลามได้ (Hops)</span><b id="hopV">3</b></div>
+        <div class="seg full" id="hopSeg" role="radiogroup" aria-label="Hop depth"><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="true">3</button><button data-v="4" aria-pressed="false">4</button></div>
+      </div>
+      <div class="field">
+        <label for="minp"><span>ตัดเส้นทางที่น้ำหนักต่ำกว่า</span><b id="minpV">10%</b></label>
+        <input id="minp" type="range" min="0.02" max="0.5" step="0.01" value="0.1">
+        <div class="hint">น้ำหนักจำลอง = ความเสี่ยง Port × คะแนนผิดปกติ (heuristic ไม่ใช่ความน่าจะเป็นจริง)</div>
+      </div>
+      <div class="row"><button class="btn danger" id="run">เริ่มจำลอง Blast Radius</button></div>
+      <div id="simOut"></div>
+    </div>
+    <div class="pane" id="pModel" role="tabpanel" hidden></div>
+  </aside>
+</div>
+
+<script>
+/* =====================================================================
+   NETGUARD ZONE – Internal VLAN / Interface Lateral Movement & Blast Radius
+   ===================================================================== */
+const W=1000,H=560,$=id=>document.getElementById(id);
+const svg=d3.select('#cv'),vp=d3.select('#vp');
+const col=s=>s>=.7?'var(--high)':s>=.4?'var(--watch)':'var(--safe)';
+const PORTS={22:'SSH',23:'Telnet',53:'DNS',80:'HTTP',88:'Kerberos',123:'NTP',135:'RPC',139:'NetBIOS',389:'LDAP',443:'HTTPS',445:'SMB',636:'LDAPS',1433:'MSSQL',1521:'Oracle',3306:'MySQL',3389:'RDP',5432:'Postgres',5900:'VNC',5985:'WinRM',5986:'WinRM',8080:'HTTP-alt'};
+const portName=p=>p?(PORTS[p]?PORTS[p]+':'+p:'TCP:'+p):'ICMP';
+const short=id=>/^Zone_\w+\./.test(id)?id.split('.').pop():id;
+const PORT_RISK={3389:.95,445:.9,5985:.85,5986:.85,22:.8,23:.8,135:.75,139:.7,5900:.75,1433:.65,3306:.65,5432:.65,1521:.65,389:.6,636:.6,88:.5,0:.2,80:.3,443:.3,8080:.35,53:.1,123:.05};
+const isBlockedAction=a=>/^(deny|denied|block|blocked|drop|dropped|close-block)$/i.test(a||'');
+const eprob=(p,s)=>Math.min(.99,(PORT_RISK[p]??.4)*(.6+.4*s));
+const isIP=id=>/^\d{1,3}(\.\d{1,3}){3}$/.test(id)||/^[0-9a-f:]+:[0-9a-f:]*$/i.test(id);
+const zoneOf=id=>/^Zone_\w+\./.test(id)?id.split('.')[0]:/^\d{1,3}(\.\d{1,3}){3}$/.test(id)?id.split('.').slice(0,3).join('.')+'.0/24':'Unknown';
+const CRIT_PORTS=[1433,3306,5432,1521,389,636,88],EXT=new Set(['Internet','Zone_inet','External','wan1','wan2']);
+const RN={ping_sweep:'Ping sweep',port_scan:'Port scan',horizontal_scan:'Horizontal scan',beaconing:'Beaconing',lateral_movement:'Lateral movement',isolation_forest:'AI anomaly',cross_zone:'Cross-zone anomaly',cross_zone_anomaly:'Cross-zone anomaly'};
+const rn=r=>(r||'cross_zone').split('+').map(x=>RN[x]||x).join(' + ');
+const rkey=r=>(r||'cross_zone').split('+')[0].replace('cross_zone_anomaly','cross_zone');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%1000)/1000};
+const pct=p=>Math.round(p*100)+'%';
+const fmtBytes=b=>{if(!b)return'0 B';const u=['B','KB','MB','GB'];const i=Math.min(u.length-1,Math.floor(Math.log(b)/Math.log(1024)));return(b/Math.pow(1024,i)).toFixed(i?1:0)+' '+u[i]};
+
+let M=null,fsim=null,visIds=new Set(),selId=null,selZone=null,filt='all';
+let SIM=null;
+
+/* ---------- 1. CSV & Model Builders (รองรับทั้ง FortiGate Raw Log และ Anonymized Log) ---------- */
+function parseCSV(t){
+  const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.length>1||r[0]!=='')rows.push(r);r=[]}
+    else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}
+  if(q)throw new Error('CSV มีเครื่องหมาย quote ที่ปิดไม่ครบ');
+  if(!rows.length)return [];
+  const head=rows.shift().map(h=>h.trim().toLowerCase().replace(/^﻿/,''));
+  return rows.map(a=>Object.fromEntries(head.map((h,i)=>[h,(a[i]||'').trim()])));
+}
+
+const stripQ = v => String(v ?? '').trim().replace(/^[a-z_][a-z0-9_]*\s*=\s*/i, '').replace(/^"+|"+$/g, '').trim();
+const pickCol=(r,...ks)=>{for(const k of ks){const val=stripQ(r[k]);if(val!=='')return val}return''};
+const cleanNum = v => {
+  const s = stripQ(v).split('=').pop().replace(/"/g, '').trim();
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+};
+
+function buildModel(rows){
+  const N=new Map(),E=new Map();
+  const node=(id,zone)=>N.get(id)||(N.set(id,{id,zone,score:0,inP:new Set(),inDeg:0,out:[],reasons:new Set(),bytes:0}),N.get(id));
+
+  for(const r of rows){
+    const s=pickCol(r,'masked_src_ip','src_ip','srcip','src'),d=pickCol(r,'masked_dst_ip','dst_ip','dstip','dst'); if(!s||!d)continue;
+    let sz=pickCol(r,'src_zone','src_intf','srcintf')||zoneOf(s);
+    let dz=pickCol(r,'dst_zone','dst_intf','dstintf')||zoneOf(d);
+
+    const protoVal=pickCol(r,'net_proto','proto','protocol');
+    const icmp=/^(icmp|1)$/i.test(protoVal);
+    const rawPort = pickCol(r,'clean_dst_port','dst_port','dstport','dpt');
+    const p = icmp ? 0 : Math.floor(cleanNum(rawPort));
+    const action = pickCol(r,'event_action','action').toLowerCase();
+    const isBlocked = isBlockedAction(action);
+    const isTimeout = action === 'timeout';
+    const bSent = cleanNum(pickCol(r,'net_sentbytes','sentbyte','bytes_out'));
+    const bRecv = cleanNum(pickCol(r,'net_recvbytes','rcvdbyte','bytes_in'));
+    const cross = r.is_cross_zone !== undefined && r.is_cross_zone !== ''
+      ? /^(1|true|yes|t)$/i.test(stripQ(r.is_cross_zone))
+      : sz !== dz;
+
+    let sc = parseFloat(pickCol(r,'anomaly_score'));
+    let reason = pickCol(r,'reason');
+    if (isNaN(sc)) {
+      const pRisk = PORT_RISK[p] ?? 0.25;
+      let base = cross ? 0.45 : 0.14;
+      if (isBlocked) base *= 0.55;
+      sc = Math.min(0.95, base + (pRisk * (isBlocked ? 0.25 : 0.52)));
+      if (!isBlocked && [3389, 445, 22, 5985, 5986, 135].includes(p)) reason = 'lateral_movement';
+      else if (p === 0) reason = 'ping_sweep';
+      else if (isTimeout && [3389, 445, 22, 1433, 3306, 8080, 80, 443].includes(p)) reason = 'horizontal_scan';
+      else if (cross) reason = 'cross_zone';
+    }
+    sc = Math.min(1, Math.max(0, sc));
+
+    const a=node(s,sz),b=node(d,dz);
+    a.score=Math.max(a.score,sc);b.score=Math.max(b.score,sc);b.inP.add(p);
+    a.bytes+=(bSent+bRecv);b.bytes+=(bSent+bRecv);
+    if(reason)reason.split('+').forEach(x=>a.reasons.add(x));
+    const k=s+'|'+d+'|'+p; let e=E.get(k);
+    if(!e){e={id:k,s,t:d,p,label:portName(p),cross,score:sc,n:0,bytes:0,action:action||'',traversable:false,reason:''};E.set(k,e);a.out.push(e)}
+    e.n++;e.bytes+=(bSent+bRecv);
+    e.traversable ||= !isBlocked;
+    if(e.traversable && !isBlocked)e.action=action;
+    if(sc>=e.score&&reason)e.reason=reason;
+    e.score=Math.max(e.score,sc);
+  }
+
+  const nodes=[...N.values()],edges=[...E.values()];
+  // Preserve logged interface zones. Subnets are not authoritative VLAN mappings.
+  edges.forEach(e=>e.w=e.traversable?eprob(e.p,e.score):0);
+  const srcs=new Map();edges.forEach(e=>{if(e.s!==e.t)(srcs.get(e.t)||srcs.set(e.t,new Set()).get(e.t)).add(e.s)});
+  nodes.forEach(n=>n.inDeg=srcs.get(n.id)?.size||0);
+  const degs=nodes.map(n=>n.inDeg).sort((a,b)=>a-b),hub=Math.max(8,degs[Math.floor(degs.length*.98)]||0);
+  nodes.forEach(n=>{n.crit=!EXT.has(n.zone)&&(CRIT_PORTS.some(p=>n.inP.has(p))||n.inDeg>=hub);n.reasons=[...n.reasons]});
+  const alerts=[],seenAlerts=new Set();
+  for(const e of [...edges].sort((a,b)=>b.score-a.score)){
+    if(e.score<.6||(!e.cross&&!e.reason))continue;
+    const key=JSON.stringify([e.s,e.reason]);if(seenAlerts.has(key))continue;
+    seenAlerts.add(key);alerts.push({s:e.s,t:e.t,label:e.label,score:e.score,reason:e.reason||'cross_zone'});
+    if(alerts.length===80)break;
+  }
+  return finishModel({nodes,edges,byId:N,alerts});
+}
+
+function modelFromJSON(d){
+  if(!d||!Array.isArray(d.nodes)||!Array.isArray(d.edges)||!d.nodes.length)throw new Error('ไฟล์ JSON ต้องมี nodes และ edges ที่ถูกต้อง');
+  const N=new Map(),unit=(v,f=0)=>Number.isFinite(+v)?Math.min(1,Math.max(0,+v)):f;
+  for(const n of d.nodes){
+    if(!n||typeof n.id!=='string'||!n.id.trim()||N.has(n.id))throw new Error('Node ID ไม่ถูกต้องหรือซ้ำกัน');
+    N.set(n.id,{...n,zone:n.zone||zoneOf(n.id),score:unit(n.score),crit:!!n.crit,reasons:Array.isArray(n.reasons)?n.reasons:[],out:[],inP:new Set(),inDeg:n.in_deg||0,bytes:n.bytes||0});
+  }
+  const ids=new Set();
+  const edges=d.edges.map(e=>{
+    if(!e||!N.has(e.s)||!N.has(e.t)||!Number.isInteger(+e.p)||+e.p<0||+e.p>65535)throw new Error('Edge ต้องอ้างถึง Node และ Port ที่ถูกต้อง');
+    const id=e.s+'|'+e.t+'|'+e.p;
+    if(ids.has(id))throw new Error('Edge ID ซ้ำกัน');ids.add(id);
+    const traversable=e.traversable!==false&&!isBlockedAction(e.action);
+    return {...e,id,s:e.s,t:e.t,p:+e.p,label:e.label||portName(+e.p),cross:N.get(e.s).zone!==N.get(e.t).zone,score:unit(e.score),n:e.n??1,bytes:e.bytes??0,w:traversable?unit(e.w,eprob(+e.p,unit(e.score))):0,reason:e.reason||'',action:e.action||'',traversable};
+  });
+  edges.forEach(e=>{N.get(e.s).out.push(e);N.get(e.t).inP.add(e.p)});
+  const alerts=(d.alerts||[]).map(a=>({s:a.s,t:a.t,label:a.label||portName(a.p),score:unit(a.score),reason:a.reason||''}));
+  return finishModel({nodes:[...N.values()],edges,byId:N,alerts,metrics:d.metrics,meta:d.meta});
+}
+
+function finishModel(m){
+  m.zones=[...new Set(m.nodes.map(n=>n.zone))].sort();
+  m.real=m.nodes.slice(0,200).some(n=>isIP(n.id));
+  m.inc=new Map();m.edges.forEach(e=>{(m.inc.get(e.t)||m.inc.set(e.t,[]).get(e.t)).push(e)});
+  return m;
+}
+
+/* ---------- 2. ข้อมูลตัวอย่างจำลอง Zone / VLAN ---------- */
+function sampleRows(){
+  let a=7;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const zones=['Network-VL.2001(lan)','Network-VL.100(app)','Network-VL.10(core-db)','Network-VL.50(dmz)','Network-VL.99(mgmt)'];
+  const Hs={},rows=[],pick=x=>x[Math.floor(rnd()*x.length)];
+  zones.forEach((z,zi)=>Hs[z]=d3.range(6).map((_,hi)=>({id:`10.${zi+10}.1.${10+hi}`,z})));
+  const add=(s,d,port,sc,reason='',act='accept')=>rows.push({
+    src_ip:s.id,src_intf:s.z,dst_ip:d.id,dst_intf:d.z,
+    dst_port:port,is_cross_zone:s.z!==d.z?1:0,anomaly_score:sc,reason,event_action:act,
+    net_sentbytes:Math.floor(rnd()*45000+400),net_recvbytes:Math.floor(rnd()*90000+800)
+  });
+  for(let i=0;i<180;i++){
+    const az=pick(zones),bz=rnd()<.25?pick(zones):az;
+    add(pick(Hs[az]),pick(Hs[bz]),pick([443,80,53,443]),+(rnd()*.32).toFixed(3));
+  }
+  [
+    [Hs['Network-VL.2001(lan)'][0],Hs['Network-VL.50(dmz)'][0],3389,.92,'lateral_movement','accept'],
+    [Hs['Network-VL.50(dmz)'][0],Hs['Network-VL.100(app)'][0],445,.88,'lateral_movement','accept'],
+    [Hs['Network-VL.100(app)'][0],Hs['Network-VL.10(core-db)'][0],1433,.94,'lateral_movement','accept'],
+    [Hs['Network-VL.2001(lan)'][1],Hs['Network-VL.2001(lan)'][2],22,.74,'horizontal_scan','timeout'],
+    [Hs['Network-VL.2001(lan)'][1],Hs['Network-VL.2001(lan)'][3],3389,.78,'horizontal_scan','timeout'],
+    [Hs['Network-VL.99(mgmt)'][0],Hs['Network-VL.10(core-db)'][1],3306,.85,'lateral_movement','accept']
+  ].forEach(x=>add(...x));
+  return rows;
+}
+
+/* ---------- 3. Render Zone Graph ---------- */
+const tip=$('tip');
+function showTip(ev,n){
+  const r=$('stage').getBoundingClientRect();
+  tip.innerHTML=`<div class="id">${esc(n.id)}</div><div>Zone: ${esc(n.zone)} · คะแนน ${n.score.toFixed(2)}${n.crit?' · Critical Server':''}</div>${n.reasons&&n.reasons.length?`<div>${esc(rn(n.reasons.join('+')))}</div>`:''}`;
+  tip.hidden=false;const x=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-8),y=Math.min(ev.clientY-r.top+14,r.height-tip.offsetHeight-8);
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+
+function updZoomLabels(k){
+  d3.selectAll('.nlab').style('display', k >= 1.15 ? null : 'none').style('font-size', (9.5 / Math.pow(k, 0.55)) + 'px');
+  d3.selectAll('.zsub').style('display', k >= 0.85 ? null : 'none');
+}
+
+function render(extra=[]){
+  clearSim(true);
+  const vis=[],vset=new Set();
+  const selected=selId&&M.byId.has(selId)?M.byId.get(selId).out.slice(0,12):[];
+  for(const e of [...selected,...extra,...[...M.edges].sort((a,b)=>b.score-a.score)]){
+    if(vis.length>=420)break;if(!vset.has(e.id)){vset.add(e.id);vis.push(e)}
+  }
+  visIds=vset;
+  const ids=new Set(vis.flatMap(e=>[e.s,e.t]));if(selId)ids.add(selId);
+  const vn=M.nodes.filter(n=>ids.has(n.id));
+
+  if(fsim)fsim.stop();
+  const vz=[...new Set(vn.map(n=>n.zone))].sort();
+  const zc={};
+  const radX = vz.length <= 2 ? W*0.22 : W*0.31;
+  const radY = vz.length <= 2 ? H*0.18 : H*0.29;
+  vz.forEach((z,i)=>{
+    if(vz.length===1){zc[z]={x:W/2,y:H/2};return;}
+    const t=i/vz.length*2*Math.PI-Math.PI/2;
+    zc[z]={x:W/2+Math.cos(t)*radX,y:H/2+Math.sin(t)*radY};
+  });
+
+  vn.forEach(n=>{
+    const c=zc[n.zone]||{x:W/2,y:H/2};
+    n.x=c.x+(hash(n.id)-.5)*75;
+    n.y=c.y+(hash(n.id+'y')-.5)*75;
+  });
+
+  const R=n=>4.5+n.score*4.5;
+  const wire=s=>s.on('click',(e,n)=>{e.stopPropagation();selectHost(n.id)}).on('mousemove',showTip).on('mouseleave',()=>tip.hidden=true);
+
+  const links=vis.map(e=>({source:e.s,target:e.t,e}));
+  const lk=d3.select('#links').selectAll('path').data(links,d=>d.e.id).join('path')
+    .attr('class',d=>'edge'+(d.e.cross?' flow':''))
+    .attr('pathLength',1)
+    .style('stroke',d=>col(d.e.score))
+    .attr('marker-end',d=>d.e.score>=.7?'url(#arr-high)':d.e.score>=.4?'url(#arr-watch)':null);
+
+  const ng=d3.select('#grNodes').selectAll('g').data(vn,d=>d.id).join('g');
+  ng.selectAll('*').remove();
+  ng.filter(n=>n.score>=.7).append('circle').attr('class','pulse').attr('r',6).style('stroke','var(--high)');
+  wire(ng.append('circle').attr('class',n=>'node'+(n.crit?' crit':'')).attr('r',R).style('fill',n=>col(n.score)));
+
+  const nl=d3.select('#nodeLab').selectAll('text').data(vn,d=>d.id).join('text')
+    .attr('class','nlab').text(n=>short(n.id));
+
+  const zg=d3.select('#zones').selectAll('g').data(vz,z=>z).join(g=>{
+    const g2=g.append('g').attr('class','zone-group').on('click',(e,z)=>{e.stopPropagation();onZone(z)});
+    g2.append('circle').attr('class','zone-aura');
+    g2.append('rect').attr('class','zone-badge').attr('rx',11).attr('height',22);
+    g2.append('text').attr('class','zlab');
+    g2.append('text').attr('class','zsub');
+    return g2;
+  });
+
+  // Drag nodes interactively
+  const drag = d3.drag()
+    .on('start', (e, d) => { if (!e.active) fsim.alphaTarget(0.25).restart(); d.fx = d.x; d.fy = d.y; })
+    .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
+    .on('end', (e, d) => { if (!e.active) fsim.alphaTarget(0); d.fx = null; d.fy = null; });
+  ng.call(drag);
+
+  fsim=d3.forceSimulation(vn).alphaDecay(.028)
+    .force('link',d3.forceLink(links).id(d=>d.id).distance(d=>d.e.cross?95:42).strength(d=>d.e.cross?.08:.32))
+    .force('charge',d3.forceManyBody().strength(-52))
+    .force('x',d3.forceX(n=>(zc[n.zone]||{x:W/2}).x).strength(.26))
+    .force('y',d3.forceY(n=>(zc[n.zone]||{y:H/2}).y).strength(.26))
+    .force('collide',d3.forceCollide(n=>R(n)+7))
+    .on('tick',()=>{
+      lk.attr('d',d=>{
+        const a=d.source,b=d.target;
+        if(!d.e.cross) return `M${a.x},${a.y}L${b.x},${b.y}`;
+        const dx=b.x-a.x,dy=b.y-a.y,dr=Math.hypot(dx,dy)*1.35;
+        return `M${a.x},${a.y}A${dr},${dr} 0 0,1 ${b.x},${b.y}`;
+      });
+      ng.attr('transform',n=>`translate(${n.x},${n.y})`);
+      nl.attr('x',n=>n.x).attr('y',n=>n.y+R(n)+11);
+      zg.each(function(z){
+        const m=vn.filter(n=>n.zone===z);if(!m.length)return;
+        const cx=d3.mean(m,n=>n.x),cy=d3.mean(m,n=>n.y),r=Math.max(44,d3.max(m,n=>Math.hypot(n.x-cx,n.y-cy))+28);
+        const labelW = Math.max(84, z.length * 7.2 + 20);
+        const hiCnt = m.filter(n=>n.score>=.7).length;
+        d3.select(this).select('.zone-aura').attr('cx',cx).attr('cy',cy).attr('r',r);
+        d3.select(this).select('.zone-badge').attr('x',cx-labelW/2).attr('y',cy-r-24).attr('width',labelW);
+        d3.select(this).select('.zlab').attr('x',cx).attr('y',cy-r-13).text(z);
+        d3.select(this).select('.zsub').attr('x',cx).attr('y',cy+r+14).text(`${m.length} เครื่อง${hiCnt?` · เสี่ยงสูง ${hiCnt}`:''}`);
+      });
+      placeLabels();
+    });
+
+  markSel();applyZoneFilter();updZoomLabels(d3.zoomTransform(svg.node()).k);
+}
+
+function placeLabels(){
+  d3.select('#grLab').selectAll('text').each(function(e){
+    const a=M.byId.get(e.s),b=M.byId.get(e.t);
+    d3.select(this).attr('x',(a.x+b.x)/2).attr('y',(a.y+b.y)/2-6);
+  });
+}
+function markSel(){
+  d3.selectAll('.node').classed('sel',n=>n.id===selId).classed('pz',n=>!!SIM&&n.id===SIM.pz);
+  d3.selectAll('.zone-group').classed('sel',z=>z===selZone);
+}
+
+/* ---------- 4. Panels & Investigation ---------- */
+function renderPanels(label){
+  const ds=$('ds'),k=label?(M.real?'real':'anon'):'sample';ds.dataset.k=k;
+  $('dsName').textContent=label?label.name:'ข้อมูลตัวอย่าง (Zone / VLAN)';
+  $('dsMeta').textContent=label?(M.real?'IP จริง (วิเคราะห์ในเครื่องเท่านั้น)':label.meta):`${M.zones.length} Zones`;
+  let bannerDismissed=false;try{bannerDismissed=sessionStorage.getItem('ngBanner')==='x'}catch(e){}
+  $('banner').hidden=!!label||bannerDismissed;
+  const al=M.alerts.filter(a=>M.byId.has(a.s)&&M.byId.has(a.t));M.al=al;
+  const f1=M.metrics?.models_test_split?.iforest_plus_rules;
+  const kp=[[M.nodes.length,'เครื่อง'],[M.zones.length,'Zones'],[M.edges.length,'เส้นทาง'],[M.nodes.filter(n=>n.score>=.7).length,'เสี่ยงสูง',1]];
+  if(f1)kp.push([f1.f1.toFixed(2),'F1']);
+  $('kpis').innerHTML=kp.map(x=>`<div class="kpi${x[2]?' hot':''}"><b>${x[0].toLocaleString()}</b><span>${x[1]}</span></div>`).join('');
+
+  $('zoneSel').innerHTML=`<option value="">ทั้งหมด (${M.zones.length} Zones)</option>`+M.zones.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join('');
+
+  filt='all';renderAlerts();
+  const pzs=[...new Set([...al.map(a=>a.s),...[...M.nodes].filter(n=>n.out.length&&!EXT.has(n.zone)).sort((a,b)=>b.score-a.score).slice(0,300).map(n=>n.id)])].map(id=>M.byId.get(id)).sort((a,b)=>b.score-a.score);
+  $('pz').innerHTML=pzs.map(n=>`<option value="${esc(n.id)}">${esc(short(n.id))} (${esc(n.zone)}) · ${n.score.toFixed(2)}</option>`).join('');
+  $('simOut').innerHTML='';renderModel();
+  selId=null;selZone=null;renderDetails();
+}
+
+function renderAlerts(){
+  const al=M.al,cnt=new Map();al.forEach(a=>cnt.set(rkey(a.reason),(cnt.get(rkey(a.reason))||0)+1));
+  $('aCount').textContent=al.length?al.length:'';
+  $('chips').innerHTML=[['all','ทั้งหมด',al.length],...[...cnt].sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,RN[k]||k,v])]
+    .map(([k,l,v])=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${filt===k}">${esc(l)}<b>${v}</b></button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filt=b.dataset.k;renderAlerts()});
+  const q=$('aSearch').value.trim().toLowerCase();
+  const list=al.filter(a=>{
+    const sNode=M.byId.get(a.s),tNode=M.byId.get(a.t);
+    return (filt==='all'||rkey(a.reason)===filt)&&(!q||[a.s,a.t,a.label,sNode.zone,tNode.zone,rn(a.reason)].join(' ').toLowerCase().includes(q));
+  });
+  $('alerts').innerHTML=list.length?list.map(a=>`<button class="al" data-s="${esc(a.s)}" aria-current="${a.s===selId}">
+      <i class="sev" style="background:${col(a.score)}"></i><span class="k">${esc(rn(a.reason))}</span><span class="sc" style="color:${col(a.score)}">${a.score.toFixed(2)}</span>
+      <span class="d"><span class="id">${esc(short(a.s))}</span> → <span class="id">${esc(short(a.t))}</span> [${esc(a.label)}]</span></button>`).join('')
+    :`<div class="empty">${al.length?'ไม่พบรายการแจ้งเตือนที่ค้นหา':'ไม่พบการแจ้งเตือนที่มีคะแนนเกิน 0.60'}</div>`;
+  document.querySelectorAll('.al').forEach(el=>el.onclick=()=>selectHost(el.dataset.s));
+}
+
+function renderModel(){
+  const m=M.metrics,p=$('pModel');
+  if(!m||!m.models_test_split){
+    if(M.meta?.model){const x=M.meta.model;p.innerHTML=`<h3>Isolation Forest — ผลการรัน</h3><p>Training: ${esc(x.training_file)} · ${esc(x.training_pairs)} คู่สื่อสาร</p><p>Test: ${esc(M.meta.input_file)} · ${esc(x.test_pairs)} คู่สื่อสาร</p><p>AI anomaly: ${esc(x.anomalous_pairs)} คู่ · Threshold: ${esc(x.threshold)}</p><p class="small muted">คะแนนความผิดปกติและน้ำหนักเส้นทางเป็น heuristic ไม่ใช่ความน่าจะเป็นที่สอบเทียบแล้ว ข้อมูลทดสอบไม่มีป้ายกำกับ จึงยังคำนวณ Precision / Recall / F1 ไม่ได้</p>`;return}
+    p.innerHTML=`<div class="blank"><b>วิเคราะห์จาก Rule-based &amp; Port Risk Scoring</b>หากต้องการผลประเมินโมเดล ML (Precision / Recall / F1) ให้โหลดไฟล์ <code>network_graph_data.json</code> ที่ผ่านการรันโมเดล Isolation Forest</div>`;return}
+  const NM={isolation_forest:'Isolation Forest',rules_only:'Detection rules',iforest_plus_rules:'Isolation Forest + rules',gradient_boosting_supervised:'Gradient boosting (supervised)'};
+  const ms=m.models_test_split,bestK=Object.keys(ms).filter(k=>k!=='gradient_boosting_supervised').sort((a,b)=>ms[b].f1-ms[a].f1)[0];
+  const f=x=>x==null?'–':x.toFixed(2);
+  const per=m.recall_by_attack_all_rows||{};
+  p.innerHTML=`<h3>ผลการทดสอบโมเดล (Held-out Test)</h3>
+    <table class="m"><thead><tr><th>โมเดล</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>
+    ${Object.entries(ms).map(([k,v])=>`<tr class="${k===bestK?'best':''}"><td>${esc(NM[k]||k)}</td><td>${f(v.precision)}</td><td>${f(v.recall)}</td><td>${f(v.f1)}</td></tr>`).join('')}</tbody></table>
+    <h3>สัดส่วนการตรวจจับแต่ละรูปแบบการโจมตี</h3><ul class="list">${Object.entries(per).map(([k,v])=>`<li><span>${esc(RN[k]||k)}</span><span class="pct">${pct(v.recall_iforest_plus_rules)}</span><span class="mini"><i style="width:${v.recall_iforest_plus_rules*100}%;background:${v.recall_iforest_plus_rules>=.8?'var(--safe)':v.recall_iforest_plus_rules>=.5?'var(--watch)':'var(--high)'}"></i></span></li>`).join('')}</ul>`;
+}
+
+function selectHost(id){
+  if(!M.byId.has(id))return;selId=id;selZone=null;$('zoneSel').value='';applyZoneFilter();
+  if([...$('pz').options].every(o=>o.value!==id)){const n=M.byId.get(id);$('pz').insertAdjacentHTML('afterbegin',`<option value="${esc(id)}">${esc(short(id))} (${esc(n.zone)}) · ${n.score.toFixed(2)}</option>`)}
+  $('pz').value=id;
+  if(!SIM&&d3.select('#grNodes').selectAll('g').filter(d=>d.id===id).empty())render();
+  markSel();renderDetails();showTab('pDetails');focusNode(id);
+  document.querySelectorAll('.al').forEach(el=>el.setAttribute('aria-current',el.dataset.s===id));
+}
+
+function renderDetails(){
+  const p=$('pDetails');
+  if(selZone)return showZone(selZone);
+  if(!selId){p.innerHTML=`<div class="blank"><b>เลือกอุปกรณ์หรือ Zone ที่ต้องการตรวจสอบ</b>คลิกที่จุดอุปกรณ์ รายการแจ้งเตือน หรือวงกลม Zone บนแผนผังเพื่อดูรายละเอียดทราฟฟิก</div>
+    <h3>สรุป Zone / VLAN ในระบบ</h3><ul class="list">${M.zones.map(z=>{const ns=M.nodes.filter(n=>n.zone===z),hi=ns.filter(n=>n.score>=.7).length;return `<li><button data-z="${esc(z)}"><span class="id">${esc(z)}</span></button><span class="pct" style="color:${hi?'var(--high)':'var(--mut)'}">${ns.length} เครื่อง</span><span class="meta">${hi?`ความเสี่ยงสูง ${hi} เครื่อง`:'สถานะปกติ'}</span></li>`}).join('')}</ul>
+    <h3>เครื่องที่มีความเสี่ยงสูงสุด</h3><ul class="list">${[...M.nodes].filter(n=>!EXT.has(n.zone)).sort((a,b)=>b.score-a.score).slice(0,6).map(n=>`<li><button data-h="${esc(n.id)}"><span class="id">${esc(short(n.id))}</span></button><span class="pct" style="color:${col(n.score)}">${n.score.toFixed(2)}</span><span class="meta">${esc(n.zone)}${n.crit?' · Critical Server':''}</span></li>`).join('')}</ul>`;
+    wireLinks(p);return}
+  const n=M.byId.get(selId),inc=M.inc.get(selId)||[];
+  const outs=[...n.out].sort((a,b)=>b.w-a.w).slice(0,10),flows=n.out.reduce((s,e)=>s+e.n,0)+inc.reduce((s,e)=>s+e.n,0);
+  p.innerHTML=`<div class="hostcard">
+      <div class="top2"><span class="id">${esc(n.id)}</span><button class="btn ghost icon" id="copy" aria-label="คัดลอก IP" title="คัดลอก">⧉</button></div>
+      <div><button class="tag zone-tag" data-z="${esc(n.zone)}">${esc(n.zone)}</button>${n.crit?'<span class="tag crit">Critical Server</span>':''}${(n.reasons||[]).filter(Boolean).map(r=>`<span class="tag det">${RN[r]||esc(r)}</span>`).join('')}</div>
+      <div class="score"><b style="color:${col(n.score)}">${n.score.toFixed(2)}</b><span class="muted small">คะแนนความผิดปกติ (Anomaly Score)</span></div>
+      <div class="bar"><i style="width:${n.score*100}%;background:${col(n.score)}"></i></div>
+    </div>
+    <div class="trio"><div><b>${new Set(n.out.map(e=>e.t)).size}</b><span>ปลายทางที่ติดต่อ</span></div><div><b>${new Set(inc.map(e=>e.s)).size}</b><span>ต้นทางที่ติดต่อมา</span></div><div><b>${flows.toLocaleString()}</b><span>จำนวนแถว Log</span></div></div>
+    ${n.bytes?`<p class="small muted" style="margin:10px 0 0">ผลรวม byte counters: <b style="color:var(--tx)">${fmtBytes(n.bytes)}</b></p>`:''}
+    <div class="row" style="margin-top:14px"><button class="btn danger" id="simHere" ${n.out.length&&!EXT.has(n.zone)?'':'disabled'}>จำลองการแพร่กระจายจากเครื่องนี้</button></div>
+    <h3>เส้นทางที่ภัยคุกคามอาจลามต่อไปได้</h3>
+    ${outs.length?`<ul class="list">${outs.map(e=>`<li><button data-h="${esc(e.t)}"><span class="id">${esc(short(e.t))}</span></button><span class="pct">${pct(e.w)}</span><span class="mini"><i style="width:${e.w*100}%"></i></span><span class="meta">${esc(M.byId.get(e.t).zone)} · ${esc(e.label)}${e.action?` (${esc(e.action)})`:''} · ${e.n.toLocaleString()} ครั้ง${M.byId.get(e.t).crit?' · Critical Server':''}</span></li>`).join('')}</ul>`:'<p class="small muted">ไม่พบการเชื่อมต่อขาออกจากเครื่องนี้ใน Log</p>'}`;
+  $('copy').onclick=()=>{navigator.clipboard?.writeText(n.id);$('copy').textContent='✓';setTimeout(()=>$('copy')&&($('copy').textContent='⧉'),1200)};
+  $('simHere').onclick=()=>{$('pz').value=n.id;showTab('pSim');runSim()};
+  wireLinks(p);
+}
+
+const wireLinks=p=>{
+  p.querySelectorAll('button[data-h]').forEach(b=>b.onclick=()=>selectHost(b.dataset.h));
+  p.querySelectorAll('button[data-z]').forEach(b=>b.onclick=()=>onZone(b.dataset.z));
+};
+
+function applyZoneFilter(){
+  d3.selectAll('.edge').classed('dim',d=>!!selZone&&M.byId.get(d.e.s).zone!==selZone&&M.byId.get(d.e.t).zone!==selZone);
+  d3.selectAll('.node').classed('dim',n=>!!selZone&&n.zone!==selZone);
+  d3.selectAll('.nlab').classed('dim',n=>!!selZone&&n.zone!==selZone);
+  d3.selectAll('.zone-group').classed('dim',z=>!!selZone&&z!==selZone).classed('sel',z=>z===selZone);
+}
+
+function onZone(z){
+  selZone=z||null;selId=null;$('zoneSel').value=selZone||'';
+  if(selZone&&d3.selectAll('.zone-group').filter(z=>z===selZone).empty())render(M.edges.filter(e=>M.byId.get(e.s).zone===selZone||M.byId.get(e.t).zone===selZone).sort((a,b)=>b.score-a.score));
+  markSel();applyZoneFilter();
+  if(!selZone){renderDetails();svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity);return;}
+  showZone(selZone);showTab('pDetails');
+  const ns=M.nodes.filter(n=>n.zone===selZone&&n.x!=null);
+  if(ns.length){
+    const cx=d3.mean(ns,n=>n.x),cy=d3.mean(ns,n=>n.y);
+    svg.transition().duration(650).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(1.45).translate(-cx,-cy));
+  }
+}
+
+function showZone(z){
+  const p=$('pDetails'),ns=M.nodes.filter(n=>n.zone===z);
+  const head=`<div class="hostcard"><div class="top2"><div><b style="font-size:16px" class="id">${esc(z)}</b><div class="muted small">Network Zone / VLAN Segment</div></div><button class="btn ghost icon" id="zx" aria-label="ปิด" title="แสดงทุก Zone (Esc)">✕</button></div></div>`;
+  let intra=0,out=0,inn=0,hi=0;
+  const ports=new Map(),peers=new Map(),add=(m,k,v)=>m.set(k,(m.get(k)||0)+v);
+  for(const e of M.edges){
+    const sz=M.byId.get(e.s).zone,dz=M.byId.get(e.t).zone;
+    if(sz!==z&&dz!==z)continue;
+    if(sz===z&&dz===z)intra+=e.n;
+    else if(sz===z){out+=e.n;add(peers,dz,e.n)}
+    else{inn+=e.n;add(peers,sz,e.n)}
+    add(ports,e.label,e.n);
+    if(e.score>=.7)hi+=e.n;
+  }
+  const top=(m,n)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,n),pt=top(ports,5),prPeers=top(peers,5),risky=[...ns].sort((a,b)=>b.score-a.score).slice(0,8);
+  const row=(a,b,c)=>`<li><span>${a}</span><span class="pct"${c?` style="color:${c}"`:''}>${b.toLocaleString()}</span></li>`;
+  p.innerHTML=head+`<div class="trio"><div><b>${ns.length}</b><span>อุปกรณ์ (Hosts)</span></div><div><b>${ns.filter(n=>n.crit).length}</b><span>Critical</span></div><div class="hot"><b>${ns.filter(n=>n.score>=.7).length}</b><span>เสี่ยงสูง</span></div></div>
+    <h3>จำนวน Log ที่สังเกตได้</h3><ul class="list">${row('ทราฟฟิกภายใน Zone เดียวกัน',intra)}${row('ส่งออกไปยัง Zone อื่น',out)}${row('รับเข้าจาก Zone อื่น',inn)}${row('ทราฟฟิกผิดปกติ (≥ 0.70)',hi,hi?'var(--high)':'')}</ul>
+    <h3>พอร์ตที่ใช้งานสูงสุด</h3><ul class="list">${pt.map(([k,v])=>`<li><span>${esc(k)}</span><span class="pct">${v.toLocaleString()}</span><span class="mini"><i style="width:${v/pt[0][1]*100}%;background:var(--info)"></i></span></li>`).join('')}</ul>
+    <h3>Zone คู่สื่อสารหลัก</h3>${prPeers.length?`<ul class="list">${prPeers.map(([k,v])=>`<li><button data-z="${esc(k)}"><span class="id">${esc(k)}</span></button><span class="pct">${v.toLocaleString()}</span></li>`).join('')}</ul>`:'<p class="small muted">ไม่มีการสื่อสารข้าม Zone</p>'}
+    <h3>อุปกรณ์เสี่ยงสูงสุดใน Zone</h3><ul class="list">${risky.map(n=>`<li><button data-h="${esc(n.id)}"><span class="id">${esc(short(n.id))}</span></button><span class="pct" style="color:${col(n.score)}">${n.score.toFixed(2)}</span></li>`).join('')}</ul>`;
+  $('zx').onclick=()=>onZone('');
+  wireLinks(p);
+}
+
+function focusNode(id){
+  const n=M.byId.get(id);if(!n||n.x==null)return;
+  const k=Math.max(d3.zoomTransform(svg.node()).k,1.35);
+  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-n.x,-n.y));
+}
+
+/* ---------- 5. Blast Radius Simulator ---------- */
+function propagate(seed,maxHop,minP){
+  const best=new Map([[seed,{p:1,h:0,e:null}]]);let prev=new Map([[seed,1]]);
+  for(let h=1;h<=maxHop&&prev.size;h++){const cur=new Map();
+    for(const [u,pu] of prev)for(const e of M.byId.get(u).out){if(e.w<=0||e.traversable===false||isBlockedAction(e.action)||e.t===u||EXT.has(M.byId.get(e.t).zone))continue;const p=pu*e.w;
+      if(p>=minP&&p>(best.get(e.t)?.p||0)&&p>(cur.get(e.t)?.p||0))cur.set(e.t,{p,h,e})}
+    for(const [v,x] of cur)best.set(v,x);prev=new Map([...cur].map(([v,x])=>[v,x.p]))}
+  return best;
+}
+function clearSim(keepPanel){
+  if(SIM&&SIM.timer)clearInterval(SIM.timer);SIM=null;
+  svg.classed('simming',false);d3.selectAll('.edge,.node,.nlab').classed('hit',false);
+  d3.selectAll('#grLab text').remove();$('timeline').hidden=true;$('legend').hidden=false;markSel();
+  if(!keepPanel)$('simOut').innerHTML='';
+}
+function runSim(){
+  const id=$('pz').value;if(!id)return;
+  const maxHop=+$('hopV').textContent,minP=+$('minp').value;
+  const best=propagate(id,maxHop,minP),tree=[...best.values()].filter(x=>x.e).map(x=>x.e);
+  if(tree.some(e=>!visIds.has(e.id))||!visIds.size)render(tree);else clearSim(true);
+  $('pz').value=id;
+  const steps=[];for(let h=1;h<=maxHop;h++){const nn=[...best].filter(([v,x])=>x.h===h).sort((a,b)=>b[1].p-a[1].p);
+    if(nn.length)steps.push({h,nodes:nn.map(x=>x[0]),edges:nn.map(x=>x[1].e),pmax:nn[0][1].p})}
+  SIM={pz:id,steps,best,at:0,timer:null};
+  svg.classed('simming',true);markSel();
+  $('hopBar').innerHTML=`<button class="hop" data-i="0"><b>จุดเริ่มต้น</b><span>${esc(short(id))}</span></button>`+
+    steps.map((s,i)=>`<button class="hop" data-i="${i+1}"><b>ชั้นที่ ${s.h}</b><span>${s.nodes.length} เครื่อง · สูงสุด ${pct(s.pmax)}</span></button>`).join('');
+  document.querySelectorAll('.hop').forEach(b=>b.onclick=()=>{pause();showStep(+b.dataset.i)});
+  $('timeline').hidden=false;$('legend').hidden=true;renderSimResult();svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity);
+  showStep(0);
+  if(steps.length)play();
+}
+function showStep(k){
+  if(!SIM)return;SIM.at=k;
+  const hitN=new Set([SIM.pz]),hitE=new Set();
+  SIM.steps.slice(0,k).forEach(s=>{s.nodes.forEach(n=>hitN.add(n));s.edges.forEach(e=>hitE.add(e.id))});
+  d3.selectAll('.edge').classed('hit',d=>hitE.has(d.e.id));
+  d3.selectAll('.node').classed('hit',d=>hitN.has(d.id));
+  d3.selectAll('.nlab').classed('hit',d=>hitN.has(d.id));
+  markSel();
+  const s=d3.select('#grLab');s.selectAll('text').remove();
+  SIM.steps.slice(0,k).forEach(st=>s.selectAll('text.n'+st.h).data(st.edges.filter(e=>visIds.has(e.id)).slice(0,12)).join('text').attr('class','plab n'+st.h).text(e=>e.label));
+  placeLabels();
+  document.querySelectorAll('.hop').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('done',i<=k&&i>0);b.setAttribute('aria-current',i===k)});
+}
+function play(){if(!SIM)return;pause();if(SIM.at>=SIM.steps.length)showStep(0);
+  $('play').textContent='❚❚';$('play').setAttribute('aria-label','Pause');
+  SIM.timer=setInterval(()=>{if(SIM.at>=SIM.steps.length)return pause();showStep(SIM.at+1);if(SIM.at>=SIM.steps.length)pause()},1000)}
+function pause(){if(SIM&&SIM.timer){clearInterval(SIM.timer);SIM.timer=null}$('play').textContent='▶';$('play').setAttribute('aria-label','Play')}
+function renderSimResult(){
+  const {best,pz}=SIM,reached=[...best].filter(([v])=>v!==pz).sort((a,b)=>b[1].p-a[1].p);
+  const crit=reached.filter(([v])=>M.byId.get(v).crit),affectedZones=new Set([...best.keys()].map(id=>M.byId.get(id).zone)).size;
+  let pathHtml='';
+  if(!reached.length)pathHtml=`<p class="small muted" style="margin-top:16px">ไม่พบเส้นทางลุกลามที่เกินเกณฑ์ที่กำหนด ลองลดค่าเปอร์เซ็นต์ด้านบน</p>`;
+  else if(crit.length){const tgt=crit[0][0],chain=[];for(let id=tgt;best.get(id).e;id=best.get(id).e.s)chain.unshift(best.get(id).e);
+    pathHtml=`<h3>เส้นทางหลักสู่ Critical Server · ${pct(best.get(tgt).p)}</h3><ol class="path"><li><span class="id">${esc(short(pz))}</span> (${esc(M.byId.get(pz).zone)})<span class="crit"> จุดเริ่มต้น</span></li>${chain.map(e=>`<li><span class="id">${esc(short(e.t))}</span> (${esc(M.byId.get(e.t).zone)})${M.byId.get(e.t).crit?'<span class="crit"> Critical Server</span>':''}<span class="via">ผ่าน ${esc(e.label)} · น้ำหนัก ${pct(e.w)}</span></li>`).join('')}</ol>`}
+  $('simOut').innerHTML=`<p class="small muted">แผนภาพแสดงสูงสุด 420 เส้นทาง ผลสรุปคำนวณจากกราฟทั้งหมด รวมเครื่องต้นทาง</p><div class="trio" style="margin-top:18px"><div><b>${best.size}</b><span>เครื่องที่ลามถึง</span></div><div class="hot"><b>${crit.length}</b><span>Critical Servers</span></div><div><b>${affectedZones}</b><span>Zones ที่กระทบ</span></div></div>
+    ${pathHtml}
+    ${reached.length?`<h3>รายการเครื่องที่อยู่ในรัศมีความเสี่ยง</h3><ul class="list">${reached.slice(0,15).map(([v,x])=>`<li><button data-h="${esc(v)}"><span class="id">${esc(short(v))}</span></button><span class="pct">${pct(x.p)}</span><span class="mini"><i style="width:${x.p*100}%"></i></span><span class="meta">ชั้นที่ ${x.h} · ${esc(M.byId.get(v).zone)} · ผ่าน ${x.e.label}</span></li>`).join('')}</ul>`:''}`;
+  $('simOut').querySelectorAll('button[data-h]').forEach(b=>b.onclick=()=>{selId=b.dataset.h;markSel();focusNode(b.dataset.h)});
+}
+
+/* ---------- 6. Controls & File Loading ---------- */
+const zoom=d3.zoom().scaleExtent([.35,10]).on('zoom',e=>{vp.attr('transform',e.transform);updZoomLabels(e.transform.k)});svg.call(zoom).on('dblclick.zoom',null);
+svg.on('click',e=>{if(e.target===svg.node()){selId=null;selZone=null;$('zoneSel').value='';applyZoneFilter();markSel();renderDetails()}});
+$('zin').onclick=()=>svg.transition().call(zoom.scaleBy,1.45);
+$('zout').onclick=()=>svg.transition().call(zoom.scaleBy,1/1.45);
+$('zre').onclick=()=>svg.transition().call(zoom.transform,d3.zoomIdentity);
+$('relayout').onclick=()=>{if(fsim)fsim.alpha(0.75).restart()};
+$('zoneSel').onchange=e=>onZone(e.target.value);
+
+function showTab(id){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==id)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll('#hopSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#hopSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('hopV').textContent=b.dataset.v});
+$('minp').oninput=e=>$('minpV').textContent=pct(+e.target.value);
+$('run').onclick=runSim;$('simX').onclick=()=>clearSim();
+$('play').onclick=()=>SIM&&(SIM.timer?pause():play());
+$('aSearch').oninput=renderAlerts;
+$('bannerX').onclick=()=>{$('banner').hidden=true;try{sessionStorage.setItem('ngBanner','x')}catch(e){}};
+$('loadBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+const themeBtn=$('theme');
+function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.setAttribute('aria-label',t==='light'?'Switch to dark theme':'Switch to light theme');try{localStorage.setItem('ngTheme',t)}catch(e){}}
+try{setTheme(localStorage.getItem('ngTheme')||'dark')}catch(e){setTheme('dark')}
+themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('aSearch').focus()}
+  if(e.key==='Escape'){if(SIM)clearSim();else if(selZone)onZone('');else if(selId){selId=null;markSel();renderDetails()}}
+});
+
+let loadSequence=0;
+function loadFile(f){
+  if(!f)return;const seq=++loadSequence,rd=new FileReader();
+  const fail=message=>{if(seq!==loadSequence)return;$('dsMeta').textContent='โหลดไฟล์ไม่สำเร็จ: '+f.name+' — '+message;$('dsMeta').setAttribute('role','alert')};
+  rd.onerror=()=>fail('อ่านไฟล์ไม่ได้');
+  rd.onload=()=>{if(seq!==loadSequence)return;try{
+      let next,meta;
+      if(/\.json$/i.test(f.name)||/^\s*\{/.test(rd.result.slice(0,50))){next=modelFromJSON(JSON.parse(rd.result));meta=`${next.nodes.length.toLocaleString()} เครื่อง`}
+      else{const rows=parseCSV(rd.result);
+        if(!rows.length||!['masked_src_ip','src_ip','srcip','src'].some(k=>k in rows[0])||!['masked_dst_ip','dst_ip','dstip','dst'].some(k=>k in rows[0]))throw new Error('ไม่พบคอลัมน์ src_ip / dst_ip');
+        next=buildModel(rows);if(!next.nodes.length)throw new Error('ไม่พบข้อมูลต้นทางและปลายทาง');meta=`${rows.length.toLocaleString()} แถว`}
+      clearSim();selId=null;selZone=null;M=next;render();renderPanels({name:f.name,meta});$('dsMeta').removeAttribute('role');
+    }catch(err){fail(err.message)}};
+  rd.readAsText(f);
+}
+
+$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+let dragN=0;
+addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragN++;$('drop').hidden=false}});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('drop').hidden=true}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').hidden=true;loadFile(e.dataTransfer.files[0])});
+
+/* ---------- Boot ---------- */
+M=buildModel(sampleRows());render();renderPanels(null);
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Raw/unmasked firewall logs excluded intentionally (contain real internal IPs, MACs, hostnames)
+unsen.csv

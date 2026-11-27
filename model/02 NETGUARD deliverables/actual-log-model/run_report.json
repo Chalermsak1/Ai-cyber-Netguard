@@ -1,0 +1,69 @@
+{
+  "source_file": "FSFADOM3-SIM_Xlog_from_2024-10-13_19_41_41_to_2024-10-20_19_41_40_1729428495.csv",
+  "source_sha256": "997a297369b58d00aa866d7ecf1dc884e1fc4128153e378d1949d92c0be3e4be",
+  "records_read": 100000,
+  "encoded_records": 100000,
+  "rejected_records": 0,
+  "records_with_warnings": 1,
+  "parse_issues": {
+    "missing:itime": 1
+  },
+  "first_event_utc": "2024-10-18T23:34:57Z",
+  "last_event_utc": "2024-10-19T11:46:24Z",
+  "distinct_sources": 17,
+  "largest_source_observations": 99896,
+  "split_method": "Chronological full-minute boundary closest to 70% of encoded observations",
+  "holdout_starts_utc": "2024-10-18T23:42:00Z",
+  "splits": {
+    "train": {
+      "first_window_start_utc": "2024-10-18T23:34:00Z",
+      "last_window_start_utc": "2024-10-18T23:41:00Z",
+      "source_windows": 25,
+      "active_minutes": 8,
+      "distinct_sources": 10,
+      "observations": 70409,
+      "flagged_windows": 2,
+      "flagged_fraction": 0.08,
+      "source_annotated_observations": 0
+    },
+    "holdout": {
+      "first_window_start_utc": "2024-10-18T23:42:00Z",
+      "last_window_start_utc": "2024-10-19T11:46:00Z",
+      "source_windows": 274,
+      "active_minutes": 229,
+      "distinct_sources": 17,
+      "observations": 29591,
+      "flagged_windows": 5,
+      "flagged_fraction": 0.01824817518248175,
+      "source_annotated_observations": 25
+    }
+  },
+  "model": "IsolationForest",
+  "sklearn_version": "1.9.1",
+  "random_state": 42,
+  "n_estimators": 200,
+  "training_contamination_setting": 0.05,
+  "window_seconds": 60,
+  "features_in_order": [
+    "observations",
+    "unique_destinations",
+    "unique_destination_ports",
+    "icmp_unique_destinations",
+    "max_ports_per_destination",
+    "tcp_observations",
+    "udp_observations",
+    "icmp_observations",
+    "other_observations"
+  ],
+  "anomaly_score": "negative sklearn score_samples, higher is more anomalous",
+  "score_threshold": 0.6198462934859404,
+  "flag_rule": "anomaly_score > score_threshold",
+  "encoding": "Per-run HMAC-SHA256 host IDs, one-hot protocol, nullable ports. Numeric model features aggregate by source and UTC minute.",
+  "limits": [
+    "One capture with a chronological holdout from the same environment.",
+    "Firewall annotations are exported separately from model features and lack independent labels.",
+    "The flagged fraction measures review workload. Precision, recall and F1 are unavailable.",
+    "Observation counts can include repeated records from the same session.",
+    "The run-specific encoding key is not retained. Host tokens align only within this run."
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "source_sha256": "997a297369b58d00aa866d7ecf1dc884e1fc4128153e378d1949d92c0be3e4be",
+  "holdout_starts_utc": "2024-10-18T23:42:00Z",
+  "evaluated_windows": 274,
+  "annotated_windows": 7,
+  "blocks_with_annotations": 2,
+  "block_count": 9,
+  "contamination_setting": 0.05,
+  "seed": 42,
+  "blocks": [
+    {
+      "start_utc": "2024-10-18T23:42:00+00:00",
+      "end_utc": "2024-10-19T00:42:00+00:00",
+      "train_windows": 25,
+      "test_windows": 105,
+      "test_observations": 28035,
+      "annotated_windows": 5,
+      "forests": {
+        "50": {
+          "flagged_windows": 5,
+          "annotated_windows_flagged": 4,
+          "source_annotated_records_flagged": 16
+        },
+        "200": {
+          "flagged_windows": 5,
+          "annotated_windows_flagged": 4,
+          "source_annotated_records_flagged": 16
+        },
+        "400": {
+          "flagged_windows": 6,
+          "annotated_windows_flagged": 5,
+          "source_annotated_records_flagged": 18
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T00:42:00+00:00",
+      "end_utc": "2024-10-19T01:42:00+00:00",
+      "train_windows": 130,
+      "test_windows": 60,
+      "test_observations": 595,
+      "annotated_windows": 0,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T01:42:00+00:00",
+      "end_utc": "2024-10-19T02:42:00+00:00",
+      "train_windows": 190,
+      "test_windows": 60,
+      "test_observations": 544,
+      "annotated_windows": 0,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T02:42:00+00:00",
+      "end_utc": "2024-10-19T03:42:00+00:00",
+      "train_windows": 250,
+      "test_windows": 42,
+      "test_observations": 381,
+      "annotated_windows": 2,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T03:42:00+00:00",
+      "end_utc": "2024-10-19T04:42:00+00:00",
+      "train_windows": 292,
+      "test_windows": 3,
+      "test_observations": 28,
+      "annotated_windows": 0,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T05:42:00+00:00",
+      "end_utc": "2024-10-19T06:42:00+00:00",
+      "train_windows": 295,
+      "test_windows": 1,
+      "test_observations": 1,
+      "annotated_windows": 0,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T08:42:00+00:00",
+      "end_utc": "2024-10-19T09:42:00+00:00",
+      "train_windows": 296,
+      "test_windows": 1,
+      "test_observations": 1,
+      "annotated_windows": 0,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T10:42:00+00:00",
+      "end_utc": "2024-10-19T11:42:00+00:00",
+      "train_windows": 297,
+      "test_windows": 1,
+      "test_observations": 4,
+      "annotated_windows": 0,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    },
+    {
+      "start_utc": "2024-10-19T11:42:00+00:00",
+      "end_utc": "2024-10-19T12:42:00+00:00",
+      "train_windows": 298,
+      "test_windows": 1,
+      "test_observations": 2,
+      "annotated_windows": 0,
+      "forests": {
+        "50": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "200": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        },
+        "400": {
+          "flagged_windows": 0,
+          "annotated_windows_flagged": 0,
+          "source_annotated_records_flagged": 0
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "50": {
+      "fixed": {
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16
+      },
+      "walk_forward": {
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16
+      },
+      "changed_flags": 0
+    },
+    "200": {
+      "fixed": {
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16
+      },
+      "walk_forward": {
+        "flagged_windows": 5,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 16
+      },
+      "changed_flags": 0
+    },
+    "400": {
+      "fixed": {
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18
+      },
+      "walk_forward": {
+        "flagged_windows": 6,
+        "annotated_windows_flagged": 5,
+        "source_annotated_records_flagged": 18
+      },
+      "changed_flags": 0
+    }
+  },
+  "original_split_session_overlap": {
+    "total_keys": 50755,
+    "train_keys": 37884,
+    "holdout_keys": 15811,
+    "shared_keys": 2940,
+    "holdout_rows_with_session_key": 29573,
+    "holdout_rows_with_shared_key": 5141
+  },
+  "session_purged_sensitivity": {
+    "training_observations_removed": 3088,
+    "training_observations_retained": 67321,
+    "training_windows_retained": 8,
+    "forests": {
+      "50": {
+        "flagged_windows": 270,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 13,
+        "changed_flags": 273
+      },
+      "200": {
+        "flagged_windows": 270,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 13,
+        "changed_flags": 273
+      },
+      "400": {
+        "flagged_windows": 270,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 13,
+        "changed_flags": 272
+      }
+    }
+  },
+  "review_worksheet": {
+    "total_windows": 28,
+    "random_comparison_windows": 20,
+    "selection": "All annotated or flagged windows from the fixed and hourly refit tests, plus seeded random comparison windows. The session purge is assessed separately."
+  },
+  "limits": [
+    "Each observed hour block is scored by models fitted to all earlier source windows of this one capture.",
+    "Session overlap uses reported device/session/endpoint/protocol/port tuples and excludes missing or zero session IDs.",
+    "The session purge is a sensitivity check using later session IDs to exclude matching earlier records. Both periods still come from one capture.",
+    "Firewall annotation overlap is descriptive. Independent review is needed for detection metrics.",
+    "The review sample enriches flagged and annotated cases and is not a representative accuracy sample."
+  ]
+}

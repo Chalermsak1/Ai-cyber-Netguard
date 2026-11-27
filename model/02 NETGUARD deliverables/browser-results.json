@@ -1,0 +1,56 @@
+{
+  "checks": [
+    "Wrapped FortiGate values, ICMP recognition, blocked edge exclusion",
+    "Blast radius follows allowed fixture path and excludes denied destination",
+    "Full 91.9 MB test CSV import, including replacing a selected graph",
+    "Model JSON import reconciles graph, observations, alerts, and model panel",
+    "Real graph blast radius start, output, playback and clear",
+    "Zone filter, host selection, alert search and theme control",
+    "Empty CSV, wrong headers, malformed JSON and dangling edges retain prior graph",
+    "390 px mobile layout has no horizontal overflow",
+    "Extracted ZIP app opens from disk and imports model JSON while offline",
+    "No uncaught browser errors across all scenarios"
+  ],
+  "baseline": {
+    "wrapped": {
+      "firstId": "src_ip=192.0.2.1",
+      "real": false,
+      "blockedWeight": 0.92872,
+      "action": "event_action=deny",
+      "icmpReason": "ping_sweep"
+    }
+  },
+  "fixed": {
+    "wrapped": {
+      "firstId": "192.0.2.1",
+      "real": true,
+      "blockedWeight": 0,
+      "action": "deny",
+      "icmpReason": "ping_sweep"
+    },
+    "csvLoadMs": 3088,
+    "csv": {
+      "nodes": 15535,
+      "edges": 32477,
+      "zones": 22,
+      "real": true,
+      "alerts": 5,
+      "wrappedIds": 0,
+      "blockedEdges": 3,
+      "blockedWithWeight": 0,
+      "renderedNodes": 421,
+      "renderedEdges": 420
+    },
+    "jsonLoadMs": 299,
+    "json": {
+      "nodes": 15535,
+      "edges": 32477,
+      "alerts": 838,
+      "sourceRows": 100000,
+      "model": "IsolationForest"
+    },
+    "mobileOverflow": false
+  },
+  "pageErrors": [],
+  "passed": true
+}

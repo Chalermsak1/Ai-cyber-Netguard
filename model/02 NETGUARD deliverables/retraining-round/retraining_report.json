@@ -1,0 +1,265 @@
+{
+  "source_sha256": "997a297369b58d00aa866d7ecf1dc884e1fc4128153e378d1949d92c0be3e4be",
+  "window_features_sha256": "1beb518f112fc30d5b2617dd1f6716b71a9513f0ca1d6c76be4665188f24488d",
+  "trees_in_retrained_model": 200,
+  "maximum_trial_trees": 3200,
+  "stop_reason": "two_consecutive_stable_increases",
+  "stability_rule": {
+    "mean_absolute_score_change_at_most": 0.005,
+    "p95_absolute_score_change_at_most": 0.015,
+    "alert_decisions_changed_at_most": 0,
+    "consecutive_increases": 2
+  },
+  "development": {
+    "seeds": [
+      0,
+      7,
+      42
+    ],
+    "folds": [
+      {
+        "fit_windows": 2,
+        "validation_windows": 3,
+        "validation_minutes_utc": [
+          "2024-10-18T23:36:00Z",
+          "2024-10-18T23:37:00Z"
+        ]
+      },
+      {
+        "fit_windows": 5,
+        "validation_windows": 3,
+        "validation_minutes_utc": [
+          "2024-10-18T23:38:00Z",
+          "2024-10-18T23:39:00Z"
+        ]
+      },
+      {
+        "fit_windows": 8,
+        "validation_windows": 17,
+        "validation_minutes_utc": [
+          "2024-10-18T23:40:00Z",
+          "2024-10-18T23:41:00Z"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "trees": 25,
+        "incremental_fit_seconds": 0.19601891603088006,
+        "cross_seed_mean_absolute_score_difference": 0.014204710212267109
+      },
+      {
+        "trees": 50,
+        "incremental_fit_seconds": 0.20556237507844344,
+        "cross_seed_mean_absolute_score_difference": 0.010172150245674125,
+        "score_mae": 0.007005428370510413,
+        "score_p95_absolute_change": 0.020638675140540304,
+        "alert_decisions_changed": 0,
+        "decisions_compared": 69,
+        "stable": false,
+        "consecutive_stable_steps": 0
+      },
+      {
+        "trees": 100,
+        "incremental_fit_seconds": 0.424706373072695,
+        "cross_seed_mean_absolute_score_difference": 0.006294782378476313,
+        "score_mae": 0.004803807525242671,
+        "score_p95_absolute_change": 0.008188125034530012,
+        "alert_decisions_changed": 0,
+        "decisions_compared": 69,
+        "stable": true,
+        "consecutive_stable_steps": 1
+      },
+      {
+        "trees": 200,
+        "incremental_fit_seconds": 0.7085154160158709,
+        "cross_seed_mean_absolute_score_difference": 0.003922932818876201,
+        "score_mae": 0.0024994788606247415,
+        "score_p95_absolute_change": 0.008182928598211807,
+        "alert_decisions_changed": 0,
+        "decisions_compared": 69,
+        "stable": true,
+        "consecutive_stable_steps": 2
+      }
+    ]
+  },
+  "final_training": {
+    "windows": 25,
+    "observations": 70409
+  },
+  "holdout": {
+    "windows": 274,
+    "annotated_windows": 7,
+    "alert_decisions_changed": 0,
+    "existing_25": {
+      "flagged_windows": 5,
+      "annotated_windows_flagged": 4,
+      "source_annotated_records_flagged": 16,
+      "review_budgets": {
+        "5": {
+          "reviewed_windows": 5,
+          "annotated_windows": 4,
+          "source_annotated_records": 16,
+          "annotation_range_with_threshold_ties": [
+            4,
+            4
+          ]
+        },
+        "10": {
+          "reviewed_windows": 10,
+          "annotated_windows": 5,
+          "source_annotated_records": 18,
+          "annotation_range_with_threshold_ties": [
+            5,
+            5
+          ]
+        },
+        "20": {
+          "reviewed_windows": 20,
+          "annotated_windows": 5,
+          "source_annotated_records": 18,
+          "annotation_range_with_threshold_ties": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    "retrained": {
+      "flagged_windows": 5,
+      "annotated_windows_flagged": 4,
+      "source_annotated_records_flagged": 16,
+      "review_budgets": {
+        "5": {
+          "reviewed_windows": 5,
+          "annotated_windows": 4,
+          "source_annotated_records": 16,
+          "annotation_range_with_threshold_ties": [
+            4,
+            4
+          ]
+        },
+        "10": {
+          "reviewed_windows": 10,
+          "annotated_windows": 5,
+          "source_annotated_records": 18,
+          "annotation_range_with_threshold_ties": [
+            5,
+            5
+          ]
+        },
+        "20": {
+          "reviewed_windows": 20,
+          "annotated_windows": 5,
+          "source_annotated_records": 18,
+          "annotation_range_with_threshold_ties": [
+            5,
+            5
+          ]
+        }
+      }
+    }
+  },
+  "stress_results": {
+    "purge_at_0h": {
+      "training_windows": 8,
+      "test_windows": 274,
+      "existing_25": {
+        "flagged_windows": 270,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 13
+      },
+      "retrained": {
+        "flagged_windows": 270,
+        "annotated_windows_flagged": 4,
+        "source_annotated_records_flagged": 13
+      },
+      "alert_decisions_changed": 0
+    },
+    "purge_at_1h": {
+      "training_windows": 112,
+      "test_windows": 169,
+      "existing_25": {
+        "flagged_windows": 0,
+        "annotated_windows_flagged": 0,
+        "source_annotated_records_flagged": 0
+      },
+      "retrained": {
+        "flagged_windows": 0,
+        "annotated_windows_flagged": 0,
+        "source_annotated_records_flagged": 0
+      },
+      "alert_decisions_changed": 0
+    },
+    "dominant_source_unseen": {
+      "training_windows": 17,
+      "test_windows": 225,
+      "existing_25": {
+        "flagged_windows": 0,
+        "annotated_windows_flagged": 0,
+        "source_annotated_records_flagged": 0
+      },
+      "retrained": {
+        "flagged_windows": 0,
+        "annotated_windows_flagged": 0,
+        "source_annotated_records_flagged": 0
+      },
+      "alert_decisions_changed": 0
+    },
+    "other_sources_unseen": {
+      "training_windows": 8,
+      "test_windows": 49,
+      "existing_25": {
+        "flagged_windows": 49,
+        "annotated_windows_flagged": 0,
+        "source_annotated_records_flagged": 0
+      },
+      "retrained": {
+        "flagged_windows": 49,
+        "annotated_windows_flagged": 0,
+        "source_annotated_records_flagged": 0
+      },
+      "alert_decisions_changed": 0
+    }
+  },
+  "upper_budget_holdout_probe": {
+    "trees": 3200,
+    "flagged_windows": 6,
+    "annotated_windows_flagged": 5,
+    "source_annotated_records_flagged": 18,
+    "alert_decisions_changed_vs_retrained": 1,
+    "score_mae_vs_retrained": 0.001714032081803007
+  },
+  "latency": {
+    "existing_25": {
+      "single_window": {
+        "windows": 1,
+        "median_ms": 1.365375,
+        "p95_ms": 2.2269690499999997
+      },
+      "holdout_batch": {
+        "windows": 274,
+        "median_ms": 1.5097715,
+        "p95_ms": 1.8622999999999998
+      }
+    },
+    "retrained": {
+      "single_window": {
+        "windows": 1,
+        "median_ms": 7.480625,
+        "p95_ms": 10.904879349999998
+      },
+      "holdout_batch": {
+        "windows": 274,
+        "median_ms": 7.0342505,
+        "p95_ms": 7.9851269
+      }
+    }
+  },
+  "limits": [
+    "The stopping rule measures changes to unsupervised scores and decisions on earlier windows.",
+    "The later windows come from the same already-studied capture and provide an exploratory check.",
+    "Detection accuracy and a generalizable performance ceiling require independent data and analyst labels."
+  ],
+  "retrained_model_sha256": "0b40aee2e3b2821275417d5346107ced8a8f48361cdd1e7410d04caafeb783d9"
+}
